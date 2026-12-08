@@ -1,0 +1,12 @@
+.cursor {
+  position: fixed; top: 0; left: 0; z-index: var(--z-cursor);
+  width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  border: 1.5px solid var(--c-bonfire);
+  display: grid; place-items: center; pointer-events: none;
+  opacity: 0; mix-blend-mode: difference;
+  transition: width var(--dur-base) var(--ease-reveal), height var(--dur-base) var(--ease-reveal), opacity var(--dur-base);
+
+  &.is-visible { opacity: 1; }
+  &.is-active { width: 5rem; height: 5rem; background: color-mix(in srgb, var(--c-bonfire) 20%, transparent); }
+}
+.cursor__label { font-family: var(--font-label); font-size: 0.95rem; letter-spacing: var(--ls-label); text-transform: uppercase; color: #fff; }

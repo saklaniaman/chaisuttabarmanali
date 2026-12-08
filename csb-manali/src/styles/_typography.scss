@@ -1,0 +1,22 @@
+// Cormorant = emotional (large only). Bebas = editorial labels. DM Sans = working text.
+.t-display-xl {
+  font-family: var(--font-display); font-weight: 300; font-size: var(--fs-display-xl);
+  line-height: var(--lh-display); letter-spacing: var(--ls-display); overflow-wrap: anywhere;
+}
+.t-display-l {
+  font-family: var(--font-display); font-weight: 300; font-size: var(--fs-display-l);
+  line-height: 0.95; letter-spacing: -0.02em; overflow-wrap: anywhere;
+}
+.t-h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h1); line-height: 1.02; letter-spacing: -0.015em; }
+.t-h2 { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h2); line-height: 1.1; letter-spacing: -0.01em; }
+.t-body-l { font-size: var(--fs-body-l); line-height: 1.6; max-width: var(--measure); }
+.t-caption { font-size: var(--fs-caption); line-height: 1.5; letter-spacing: 0.01em; }
+.t-label {
+  font-family: var(--font-label); font-size: var(--fs-label); line-height: 1.2;
+  letter-spacing: var(--ls-label); text-transform: uppercase;
+}
+.t-numeral {
+  font-family: var(--font-label); font-size: var(--fs-numeral); line-height: 0.8;
+  color: transparent; -webkit-text-stroke: 1px var(--rule);
+}
+.t-italic { font-style: italic; }

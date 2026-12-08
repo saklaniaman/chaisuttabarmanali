@@ -1,0 +1,15 @@
+@use 'sass:map';
+
+// Mobile-first. Base styles = mobile (< 37.5rem).
+// sm = tablet portrait, md = tablet landscape / small laptop, lg = desktop, xl = large desktop.
+$breakpoints: (sm: 37.5rem, md: 56.25rem, lg: 75rem, xl: 100rem);
+
+@mixin up($key) {
+  @media (min-width: map.get($breakpoints, $key)) { @content; }
+}
+@mixin down($key) {
+  @media (max-width: #{map.get($breakpoints, $key) - 0.0625rem}) { @content; }
+}
+@mixin fine-pointer {
+  @media (hover: hover) and (pointer: fine) { @content; }
+}

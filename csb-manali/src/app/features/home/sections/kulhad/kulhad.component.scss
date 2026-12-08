@@ -1,0 +1,81 @@
+@use 'styles/breakpoints' as bp;
+
+:host { display: block; position: relative; z-index: 3; }
+
+.kulhad {
+  position: relative; isolation: isolate; height: 380vh; background: var(--c-charcoal); color: var(--c-cream);
+  @include bp.down(md) { height: 300vh; }
+}
+.kulhad__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --glow: 0.6; }
+
+/* ---------- backdrop: charcoal, deep brown, terracotta glow, pine green ---------- */
+.kulhad__bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(55% 50% at 50% 60%, rgba(182, 95, 58, calc(0.34 * var(--glow))), transparent 70%),
+    radial-gradient(70% 60% at 0% 100%, rgba(36, 61, 53, 0.85), transparent 66%),
+    radial-gradient(60% 50% at 100% 0%, rgba(112, 70, 45, 0.4), transparent 70%),
+    linear-gradient(180deg, #171614 0%, #2a211c 62%, #171614 100%);
+}
+.kulhad__fog {
+  position: absolute; left: -20%; right: -20%; bottom: 0; height: 40%; pointer-events: none;
+  background: radial-gradient(40% 60% at 30% 70%, rgba(214, 212, 206, 0.12), transparent 70%), radial-gradient(40% 60% at 75% 60%, rgba(214, 212, 206, 0.09), transparent 70%);
+  animation: kfog 42s var(--ease-drift) infinite alternate;
+}
+@keyframes kfog { to { transform: translate3d(8%, 0, 0); } }
+.kulhad__label { position: absolute; z-index: 5; left: var(--container-pad); top: calc(env(safe-area-inset-top, 0px) + 6.5rem); }
+
+/* ---------- "NOT JUST A CUP." sits BEHIND the 3D cup so the cup overlaps the letters ---------- */
+.kulhad__big { position: absolute; inset: 0; z-index: 2; margin: 0; pointer-events: none; }
+.kulhad__line { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; padding-inline: 5vw; }
+.kulhad__line--1 { top: 16vh; }
+.kulhad__line--2 { bottom: 9vh; }
+.kw { display: inline-block; overflow: hidden; padding: 0.04em 0.08em 0.14em; margin: -0.04em -0.08em -0.14em; }
+.kw__i {
+  display: inline-block; font-family: var(--font-display); font-weight: 300; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.03em;
+  font-size: clamp(4rem, 16vw, 16rem); color: var(--c-cream); will-change: transform;
+}
+.kw--b .kw__i { color: transparent; -webkit-text-stroke: 1.5px var(--c-cream); }
+.kw--c .kw__i { font-size: clamp(2.4rem, 7vw, 7rem); font-style: italic; color: var(--c-ember); }
+.kw--d .kw__i { font-style: italic; color: var(--c-terracotta); }
+
+/* ---------- circular text ---------- */
+.kulhad__orbit { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
+.kulhad__ring { width: min(88vmin, 54rem); height: auto; overflow: visible; will-change: transform; }
+.ring__line { fill: none; stroke: rgba(243, 233, 216, 0.1); stroke-width: 1; }
+.ring__spin { transform-origin: 200px 200px; animation: kring 140s linear infinite; }
+.kulhad__ring text { font-family: var(--font-label); font-size: 15px; letter-spacing: 0.3em; fill: rgba(243, 233, 216, 0.38); }
+@keyframes kring { to { transform: rotate(360deg); } }
+
+/* ---------- the stage: WebGL canvas (transparent) over a static fallback ---------- */
+.kulhad__stage { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.kulhad__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease-reveal); }
+.kulhad__fallback {
+  position: absolute; left: 50%; bottom: 4vh; width: min(66vh, 84vw); margin-left: calc(min(66vh, 84vw) / -2);
+  transition: opacity 1s var(--ease-reveal), visibility 1s; will-change: transform;
+}
+.kulhad__fallback-img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)); }
+.steam { left: 27%; width: 46%; bottom: 66%; height: 0; }
+.kulhad[data-mode='webgl'] .kulhad__canvas { opacity: 1; }
+.kulhad[data-mode='webgl'] .kulhad__fallback { opacity: 0; visibility: hidden; }
+
+/* ---------- "A LITTLE WARMTH IN THE MOUNTAINS." ---------- */
+.kulhad__copy {
+  position: absolute; z-index: 5; left: 7vw; top: 50%; transform: translateY(-50%); max-width: min(36rem, 46vw); display: grid; gap: var(--space-5);
+  @include bp.down(md) { left: var(--container-pad); right: var(--container-pad); top: auto; bottom: 7svh; transform: none; max-width: none; }
+}
+.kulhad__headline { margin: 0; font-family: var(--font-display); font-weight: 300; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.025em; font-size: clamp(2.6rem, 6vw, 6.4rem); color: var(--c-cream); text-shadow: 0 2px 40px rgba(10, 9, 8, 0.6); }
+.kulhad__headline em { display: block; font-style: italic; color: var(--c-ember); }
+.kulhad__caption { margin: 0; max-width: 28ch; color: rgba(243, 233, 216, 0.72); font-size: var(--fs-body-l); line-height: 1.5; }
+
+/* ---------- reduced motion: no scrubbing, everything visible in normal flow ---------- */
+.kulhad.is-static { height: auto; }
+.is-static .kulhad__sticky { position: relative; height: auto; min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: var(--space-6); padding: 8rem var(--container-pad) 5rem; overflow: visible; }
+.is-static .kulhad__big { position: relative; inset: auto; order: 1; }
+.is-static .kulhad__line { position: static; padding: 0; justify-content: center; gap: 0.3em; }
+.is-static .kulhad__stage { position: relative; inset: auto; order: 2; width: min(80vw, 34rem); height: 60svh; }
+.is-static .kulhad__orbit { display: none; }
+.is-static .kulhad__copy { position: relative; inset: auto; transform: none; order: 3; text-align: center; max-width: 40rem; }
+.is-static .kulhad__fallback { bottom: 0; }
+.is-static .kulhad__label { position: relative; inset: auto; order: 0; }
+@media (prefers-reduced-motion: reduce) { .ring__spin, .kulhad__fog { animation: none; } }

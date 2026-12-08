@@ -1,0 +1,117 @@
+// Design tokens as CSS custom properties so they can change at runtime
+// (e.g. the Altitude & Hour grades and per-section themes).
+:root {
+  // ---- Palette (Phase 1) ----
+  --c-charcoal: #171614;
+  --c-espresso: #2A211C;
+  --c-terracotta: #B65F3A;
+  --c-kulhad: #70462D;
+  --c-cream: #F3E9D8;
+  --c-pine: #243D35;
+  --c-mist: #D6D4CE;
+  --c-snow: #F5F4F0;
+  --c-gold: #B89A67;
+  // Functional additions (contrast + light)
+  --c-terracotta-ink: #9A4A2A; // small text on light
+  --c-ember: #E08A5C;          // small text on dark, "lit" state
+  --c-bonfire: #E2A04F;        // fire: use sparingly
+  --c-dusk: #2F3B40;           // cold sky tone
+
+  // ---- Semantic (default = dark / blue dawn) ----
+  --surface: var(--c-charcoal);
+  --surface-alt: var(--c-espresso);
+  --ink: var(--c-cream);
+  --ink-muted: color-mix(in srgb, var(--c-cream) 72%, transparent);
+  --accent: var(--c-ember);
+  --rule: color-mix(in srgb, var(--c-cream) 18%, transparent);
+  --focus: var(--c-bonfire);
+  --grain-opacity: 0.07;
+
+  // ---- Typography ----
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-label: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+
+  --fs-display-xl: clamp(4.5rem, 14vw, 13rem);
+  --fs-display-l: clamp(3.25rem, 9vw, 8rem);
+  --fs-h1: clamp(2.5rem, 5.5vw, 5rem);
+  --fs-h2: clamp(1.75rem, 3.2vw, 3rem);
+  --fs-body-l: clamp(1.125rem, 1.4vw, 1.375rem);
+  --fs-body: 1rem;
+  --fs-caption: 0.875rem;
+  --fs-label: clamp(0.9rem, 1vw, 1.1rem);
+  --fs-numeral: clamp(8rem, 24vw, 22rem);
+
+  --lh-display: 0.9;
+  --lh-heading: 1.05;
+  --lh-body: 1.65;
+  --ls-display: -0.03em;
+  --ls-label: 0.14em;
+
+  // ---- Spacing (8px base) + fluid section rhythm ----
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-space: clamp(6rem, 14vw, 12.5rem);
+
+  // ---- Layout ----
+  --container-max: 100rem;
+  --container-pad: clamp(1.25rem, 4vw, 4rem);
+  --gutter: clamp(1rem, 2vw, 1.5rem);
+  --measure: 62ch;
+  --radius-s: 0.5rem;
+  --radius-pill: 999px;
+
+  // ---- Z-index system ----
+  --z-base: 0;
+  --z-layer: 1;
+  --z-content: 10;
+  --z-nav-panel: 50;
+  --z-nav: 60;
+  --z-cursor: 80;
+  --z-grain: 90;
+  --z-loader: 100;
+
+  // ---- Navigation ----
+  --nav-h: 5.5rem;
+  --nav-h-scrolled: 4rem;
+
+  // ---- Motion ----
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-drift: cubic-bezier(0.37, 0, 0.63, 1);
+  --dur-micro: 0.25s;
+  --dur-base: 0.5s;
+  --dur-slow: 0.9s;
+  --dur-reveal: 1.1s;
+}
+
+// ---- Section themes (apply on a section wrapper) ----
+.theme-night, .theme-cream, .theme-snow, .theme-pine, .theme-espresso {
+  background: var(--surface);
+  color: var(--ink);
+}
+.theme-cream {
+  --surface: var(--c-cream);
+  --surface-alt: var(--c-snow);
+  --ink: var(--c-charcoal);
+  --ink-muted: color-mix(in srgb, var(--c-charcoal) 72%, transparent);
+  --accent: var(--c-terracotta-ink);
+  --rule: color-mix(in srgb, var(--c-charcoal) 18%, transparent);
+}
+.theme-snow {
+  --surface: var(--c-snow);
+  --surface-alt: var(--c-mist);
+  --ink: var(--c-charcoal);
+  --ink-muted: color-mix(in srgb, var(--c-charcoal) 72%, transparent);
+  --accent: var(--c-terracotta-ink);
+  --rule: color-mix(in srgb, var(--c-charcoal) 18%, transparent);
+}
+.theme-pine { --surface: var(--c-pine); --surface-alt: var(--c-charcoal); --accent: var(--c-bonfire); }
+.theme-espresso { --surface: var(--c-espresso); --surface-alt: var(--c-charcoal); --accent: var(--c-bonfire); }

@@ -1,0 +1,38 @@
+@use 'styles/breakpoints' as bp;
+
+dialog.lb {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--c-cream); overflow: hidden;
+  &:not([open]) { display: none; }
+  &::backdrop { background: transparent; }
+}
+.lb__bg { position: fixed; inset: 0; background: rgba(12, 9, 7, 0.97); }
+.lb__clip { position: absolute; inset: 0; display: grid; place-items: center; touch-action: pan-y; padding: clamp(4.5rem, 9vh, 6rem) clamp(1rem, 8vw, 7rem) clamp(1rem, 4vh, 2rem); }
+.lb__fig { display: grid; gap: var(--space-4); justify-items: center; margin: 0; max-width: 100%; }
+.lb__img {
+  display: block; width: auto; height: auto; max-width: min(100%, 92vw); max-height: calc(100svh - 14rem); object-fit: contain;
+  border-radius: 4px; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); will-change: transform;
+  @include bp.up(md) { max-height: calc(100svh - 13rem); }
+}
+.lb__cap { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: var(--space-5); width: min(100%, 60rem); }
+.lb__label { color: var(--c-ember); }
+.lb__title { font-family: var(--font-display); font-style: italic; font-weight: 300; font-size: clamp(1.4rem, 3vw, 2.2rem); line-height: 1.1; color: var(--c-cream); }
+.lb__count { color: rgba(243, 233, 216, 0.6); font-variant-numeric: tabular-nums; }
+
+.lb__btn {
+  position: absolute; z-index: 5; width: 3.25rem; height: 3.25rem; display: grid; place-items: center; cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(243, 233, 216, 0.4); background: rgba(12, 9, 7, 0.5); color: var(--c-cream);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background var(--dur-base), border-color var(--dur-base), transform var(--dur-base) var(--ease-reveal);
+  &:hover, &:focus-visible { background: var(--c-terracotta); border-color: var(--c-terracotta); }
+  &:active { transform: scale(0.94); }
+}
+.lb__close { top: calc(env(safe-area-inset-top, 0px) + 1rem); right: 1rem; }
+.lb__prev, .lb__next { top: 50%; margin-top: -1.625rem; }
+.lb__prev { left: 1rem; } .lb__next { right: 1rem; }
+@include bp.down(md) {
+  .lb__prev, .lb__next { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem); margin-top: 0; }
+  .lb__prev { left: 1rem; } .lb__next { right: 1rem; }
+  .lb__cap { grid-template-columns: 1fr auto; padding-bottom: 3.5rem; }
+  .lb__label { grid-column: 1 / -1; }
+}

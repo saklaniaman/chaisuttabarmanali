@@ -1,0 +1,56 @@
+@use 'styles/breakpoints' as bp;
+
+:host { display: block; position: relative; z-index: 3; }
+
+.quotes {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center;
+  min-height: min(100svh, 62rem); padding-block: var(--section-space);
+  background: radial-gradient(70% 60% at 12% 95%, rgba(36, 61, 53, 0.95), transparent 70%), radial-gradient(50% 40% at 92% 8%, rgba(112, 70, 45, 0.4), transparent 70%), var(--c-charcoal);
+}
+
+/* subtle backdrop plates: crossfade between slides */
+.quotes__bgs { position: absolute; inset: 0; z-index: 0; }
+.quotes__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; opacity: 0; filter: saturate(0.7) blur(1.5px); transition: opacity 1.4s var(--ease-drift); }
+.quotes__bg.is-on { opacity: 0.34; }
+.quotes__scrim { position: absolute; inset: 0; background: radial-gradient(90% 80% at 30% 50%, rgba(16, 20, 18, 0.55), rgba(16, 20, 18, 0.92)); }
+
+/* oversized quote mark, outlined */
+.quotes__mark {
+  position: absolute; z-index: 1; left: 2vw; top: 4%; pointer-events: none; user-select: none; will-change: transform;
+  font-family: var(--font-display); line-height: 0.75; font-size: clamp(18rem, 46vw, 52rem);
+  color: transparent; -webkit-text-stroke: 1px rgba(243, 233, 216, 0.16);
+}
+
+.quotes__inner { position: relative; z-index: 2; display: grid; gap: var(--space-7); }
+
+/* stacked slides: the viewport is as tall as the longest quote */
+.quotes__viewport { display: grid; outline-offset: 1rem; @include bp.up(md) { padding-left: 8%; max-width: 78rem; } }
+.slide {
+  grid-area: 1 / 1; margin: 0; display: grid; gap: var(--space-6); align-content: center;
+  visibility: hidden; pointer-events: none;
+  &.is-active { visibility: visible; pointer-events: auto; }
+}
+.slide__quote { margin: 0; }
+.slide__quote p {
+  margin: 0; max-width: 18ch; font-family: var(--font-display); font-style: italic; font-weight: 300; color: var(--c-cream);
+  font-size: clamp(2.6rem, 7vw, 7rem); line-height: 1.02; letter-spacing: -0.025em; text-shadow: 0 2px 40px rgba(10, 12, 11, 0.5);
+}
+.slide__by { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.by__name { color: var(--c-ember); }
+.by__ctx { color: rgba(243, 233, 216, 0.7); font-size: var(--fs-caption); }
+.by__stars { display: inline-flex; gap: 2px; color: var(--c-bonfire); svg.is-off { opacity: 0.25; } }
+.by__tag { padding: 0.3rem 0.8rem; border: 1px dashed rgba(224, 138, 92, 0.7); border-radius: var(--radius-pill); color: var(--c-ember); font-size: 0.8rem; }
+
+/* controls */
+.quotes__ctrl { display: flex; align-items: center; gap: var(--space-4); @include bp.up(md) { padding-left: 8%; max-width: 78rem; } }
+.ctrl__count { color: rgba(243, 233, 216, 0.7); font-variant-numeric: tabular-nums; b { color: var(--c-cream); font-weight: 400; } }
+.ctrl__bar { position: relative; flex: 1; height: 1px; background: rgba(243, 233, 216, 0.25); overflow: hidden; }
+.ctrl__fill { position: absolute; inset: 0; background: var(--c-bonfire); transform-origin: left center; transition: transform 1.2s var(--ease-reveal); }
+.ctrl__btn {
+  width: 3.25rem; height: 3.25rem; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+  border: 1px solid rgba(243, 233, 216, 0.4); background: transparent; color: var(--c-cream);
+  transition: background var(--dur-base), border-color var(--dur-base), transform var(--dur-base) var(--ease-reveal);
+  &:hover, &:focus-visible { background: var(--c-terracotta); border-color: var(--c-terracotta); }
+  &:active { transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) { .quotes__bg, .ctrl__fill { transition: none; } }

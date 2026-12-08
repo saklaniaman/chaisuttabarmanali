@@ -1,0 +1,74 @@
+@use 'styles/breakpoints' as bp;
+
+:host { display: block; position: relative; z-index: 3; }
+
+.footer { position: relative; overflow: hidden; isolation: isolate; background: #171614; color: var(--c-cream); padding-top: clamp(5rem, 10vw, 9rem); }
+.footer__inner { position: relative; z-index: 1; display: grid; gap: var(--space-8) var(--gutter); @include bp.up(md) { grid-template-columns: repeat(12, 1fr); align-items: start; } }
+
+/* decorative sign-off */
+.footer__sign {
+  margin: 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(3rem, 8vw, 8rem); line-height: 0.92; letter-spacing: -0.03em; color: rgba(243, 233, 216, 0.92);
+  em { color: var(--c-ember); font-weight: 300; }
+  @include bp.up(md) { grid-column: 1 / -1; margin-bottom: var(--space-4); }
+}
+
+.footer__h { margin: 0 0 var(--space-4); color: var(--c-ember); }
+.footer__brand { display: grid; gap: var(--space-5); justify-items: start; @include bp.up(md) { grid-column: 1 / span 4; } }
+.footer__nav { @include bp.up(md) { grid-column: 6 / span 2; } }
+.footer__info { @include bp.up(md) { grid-column: 8 / span 5; } }
+
+/* logo + interaction: the cup tilts, steam curls up, the wordmark opens its tracking */
+.logo { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--c-cream); text-decoration: none; font-family: var(--font-label); text-transform: uppercase; }
+.logo__mark { position: relative; width: 2.6rem; height: 2.6rem; color: var(--c-terracotta); }
+.logo__cup { width: 100%; height: 100%; transition: transform var(--dur-slow) var(--ease-reveal); transform-origin: 50% 90%; }
+.logo__steam { position: absolute; left: 0; right: 0; top: -0.9rem; width: 100%; height: auto; overflow: visible; }
+.logo__steam path { fill: none; stroke: var(--c-cream); stroke-width: 1.6; stroke-linecap: round; opacity: 0; transform-box: fill-box; }
+.logo__name { font-size: 1.7rem; letter-spacing: 0.12em; line-height: 1; transition: letter-spacing var(--dur-slow) var(--ease-reveal); }
+.logo__ed { font-size: 1.1rem; letter-spacing: 0.14em; opacity: 0.6; }
+.logo:hover .logo__cup, .logo:focus-visible .logo__cup { transform: rotate(-10deg) scale(1.08); }
+.logo:hover .logo__name, .logo:focus-visible .logo__name { letter-spacing: 0.2em; }
+.logo:hover .logo__steam path, .logo:focus-visible .logo__steam path { animation: lsteam 2.2s ease-in-out infinite; }
+.logo:hover .logo__steam path:nth-child(2) { animation-delay: 0.3s; } .logo:hover .logo__steam path:nth-child(3) { animation-delay: 0.6s; }
+@keyframes lsteam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-8px); } }
+
+.footer__tag { margin: 0; max-width: 24ch; font-family: var(--font-display); font-style: italic; font-size: 1.5rem; line-height: 1.2; color: rgba(243, 233, 216, 0.8); }
+
+/* social */
+.social { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-3); }
+.social__a {
+  position: relative; width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 50%; overflow: hidden; isolation: isolate;
+  border: 1px solid rgba(243, 233, 216, 0.35); color: var(--c-cream); transition: color var(--dur-base), border-color var(--dur-base), transform var(--dur-base) var(--ease-reveal);
+  &::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: var(--c-terracotta); transform: scale(0); transition: transform var(--dur-base) var(--ease-reveal); }
+  &:hover, &:focus-visible { border-color: var(--c-terracotta); transform: translateY(-3px) rotate(-6deg); }
+  &:hover::before, &:focus-visible::before { transform: scale(1); }
+}
+
+/* lists */
+.footer__nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+.footer__nav li a, .footer__info a { font-size: var(--fs-body-l); }
+.footer__info dl { margin: 0; display: grid; gap: var(--space-5); }
+.footer__info dl > div { display: grid; gap: 0.2rem; padding-bottom: var(--space-4); border-bottom: 1px solid rgba(243, 233, 216, 0.12); @include bp.up(sm) { grid-template-columns: 6rem 1fr; gap: var(--space-4); } }
+.footer__info dt { color: rgba(243, 233, 216, 0.55); font-size: var(--fs-caption); letter-spacing: 0.08em; text-transform: uppercase; }
+.footer__info dd { margin: 0; line-height: 1.55; }
+.tbc { display: inline-block; margin-left: 0.3rem; padding: 0.05rem 0.55rem; border: 1px dashed rgba(224, 138, 92, 0.7); border-radius: var(--radius-pill); color: var(--c-ember); font-size: 0.7rem; vertical-align: middle; }
+
+/* animated underline */
+.ul { position: relative; display: inline-block; color: var(--c-cream); text-decoration: none; padding-block: 0.15rem; }
+.ul::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--c-bonfire); transform: scaleX(0); transform-origin: right; transition: transform var(--dur-base) var(--ease-reveal); }
+.ul:hover, .ul:focus-visible { color: var(--c-bonfire); }
+.ul:hover::after, .ul:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+
+/* base row: copyright + back to top */
+.footer__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); padding-top: var(--space-6); border-top: 1px solid rgba(243, 233, 216, 0.12); @include bp.up(md) { grid-column: 1 / -1; } }
+.footer__copy { margin: 0; max-width: 56ch; color: rgba(243, 233, 216, 0.55); }
+.totop { display: inline-flex; align-items: center; gap: var(--space-3); padding: 0; border: 0; background: none; color: var(--c-cream); cursor: pointer; }
+.totop__icon { width: 3.25rem; height: 3.25rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(243, 233, 216, 0.4); transition: background var(--dur-base), border-color var(--dur-base), transform var(--dur-base) var(--ease-reveal); }
+.totop__icon svg { transition: transform var(--dur-base) var(--ease-reveal); }
+.totop:hover .totop__icon, .totop:focus-visible .totop__icon { background: var(--c-terracotta); border-color: var(--c-terracotta); transform: translateY(-3px); }
+.totop:hover .totop__icon svg, .totop:focus-visible .totop__icon svg { transform: translateY(-3px); }
+.totop:focus-visible { outline: 3px solid var(--c-bonfire); outline-offset: 6px; border-radius: 999px; }
+
+/* giant decorative wordmark, cropped by the bottom edge */
+.footer__mark { position: relative; z-index: 0; margin: var(--space-8) 0 0; overflow: hidden; line-height: 0.78; text-align: center; user-select: none; }
+.footer__mark-i { display: block; font-family: var(--font-label); text-transform: uppercase; white-space: nowrap; font-size: clamp(4rem, 15.5vw, 20rem); letter-spacing: 0.01em; color: color-mix(in srgb, var(--c-gold) 24%, transparent); transform: translateY(14%); }
+@media (prefers-reduced-motion: reduce) { .logo__steam path { animation: none !important; } }

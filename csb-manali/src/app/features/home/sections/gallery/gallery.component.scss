@@ -1,0 +1,93 @@
+@use 'styles/breakpoints' as bp;
+
+:host { display: block; position: relative; z-index: 3; }
+
+.gallery { position: relative; isolation: isolate; overflow-x: clip; padding-block: var(--section-space) calc(var(--section-space) * 0.9); }
+.gallery__bg {
+  position: absolute; z-index: 0; top: 1%; right: 0; pointer-events: none; user-select: none; white-space: nowrap;
+  font-family: var(--font-label); line-height: 0.8; font-size: clamp(14rem, 40vw, 42rem);
+  color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.gallery > .container { position: relative; z-index: 1; }
+
+/* ---------- header ---------- */
+.gallery__head { display: grid; gap: var(--space-4); margin-bottom: var(--space-8); }
+.gallery__title {
+  margin: 0; max-width: 12ch; font-family: var(--font-display); font-weight: 300; color: var(--ink);
+  font-size: clamp(3.4rem, 10vw, 10rem); line-height: 0.9; letter-spacing: -0.035em;
+}
+.gallery__title em { color: var(--c-terracotta-ink); font-weight: 300; }
+.gallery__sub { max-width: 30ch; color: var(--ink-muted); font-size: var(--fs-body-l); }
+
+/* =====================================================================
+   Mobile: calm 2-column flow, different ratios, no overlaps
+   ===================================================================== */
+.gallery__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5) var(--gutter); }
+.g { position: relative; margin: 0; grid-column: span var(--m-span, 1); min-width: 0; }
+.g__btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: var(--m-ar, 4 / 5); }
+.g__frame { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #1a1310; }
+.g__zoom { display: block; width: 100%; height: 100%; scale: 1; transition: scale 1.3s var(--ease-reveal); }
+.g__img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--focus, 50% 50%); will-change: transform; }
+.g__veil { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(0deg, rgba(14, 10, 8, 0.78), transparent 58%); transition: opacity var(--dur-slow) var(--ease-reveal); }
+.g__cap { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem var(--space-3); margin-top: var(--space-3); color: var(--ink); }
+.g__no { color: var(--c-terracotta-ink); } .g__label { color: var(--ink-muted); }
+.g__text { grid-column: 1 / -1; font-family: var(--font-display); font-style: italic; font-size: clamp(1.15rem, 3.6vw, 1.5rem); line-height: 1.15; }
+
+.g--road { --m-span: 2; --m-ar: 3 / 2; } .g--cup { --m-ar: 1 / 1; } .g--cafe { --m-ar: 4 / 5; } .g--friends { --m-span: 2; --m-ar: 16 / 9; }
+.g--snow { --m-ar: 3 / 4; } .g--chai { --m-ar: 3 / 4; } .g--mist { --m-span: 2; --m-ar: 21 / 9; } .g--forest { --m-ar: 4 / 5; }
+.g--warm { --m-ar: 1 / 1; } .g--bun { --m-span: 2; --m-ar: 4 / 3; }
+
+/* hover / focus: subtle zoom, veil, cursor "View" (custom cursor reads data-cursor) */
+@media (hover: hover) and (pointer: fine) {
+  .g__btn:hover .g__zoom { scale: 1.06; }
+  .g__btn:hover .g__veil { opacity: 1; }
+}
+.g__btn:focus-visible .g__veil { opacity: 1; }
+.g__btn:focus-visible { outline: 3px solid var(--c-terracotta); outline-offset: 4px; }
+
+/* =====================================================================
+   Desktop: curated 12-column spread. Cells are square (row height = column width),
+   so a span of c x r keeps ratio c:r. Overlaps are shared cells; z-index decides who sits on top.
+   ===================================================================== */
+@include bp.up(md) {
+  .gallery__grid {
+    --gap: var(--gutter);
+    --cell: calc((min(100vw, var(--container-max)) - 2 * var(--container-pad) - 11 * var(--gap)) / 12);
+    grid-template-columns: repeat(12, 1fr); grid-auto-rows: var(--cell); gap: var(--gap); padding-bottom: 6rem;
+  }
+  .g { grid-column: auto; z-index: 1; }
+  .g__btn { height: 100%; aspect-ratio: auto; }
+
+  .g--road    { grid-column: 1 / span 7;  grid-row: 1 / span 5; }
+  .g--cup     { grid-column: 8 / span 3;  grid-row: 1 / span 3; z-index: 2; margin-top: 1.5rem; }
+  .g--cafe    { grid-column: 10 / span 3; grid-row: 3 / span 5; z-index: 3; }
+  .g--friends { grid-column: 3 / span 7;  grid-row: 5 / span 4; z-index: 2; margin-top: 2rem; }
+  .g--snow    { grid-column: 1 / span 3;  grid-row: 7 / span 5; z-index: 3; }
+  .g--chai    { grid-column: 10 / span 3; grid-row: 8 / span 5; z-index: 2; }
+  .g--mist    { grid-column: 4 / span 6;  grid-row: 10 / span 3; z-index: 2; }
+  .g--forest  { grid-column: 1 / span 6;  grid-row: 13 / span 5; }
+  .g--warm    { grid-column: 7 / span 3;  grid-row: 13 / span 3; z-index: 1; }
+  .g--bun     { grid-column: 8 / span 5;  grid-row: 15 / span 4; z-index: 2; }
+
+  /* washi tape on a few pages */
+  .g--tape::before {
+    content: ''; position: absolute; z-index: 4; top: -0.6rem; left: 50%; width: 5rem; height: 1.5rem; margin-left: -2.5rem; transform: rotate(-4deg);
+    background: color-mix(in srgb, var(--c-gold) 62%, transparent); pointer-events: none;
+  }
+
+  /* captions: "over" lives on the photo and appears on hover; "below" is always there */
+  .g__cap { position: absolute; z-index: 3; margin: 0; }
+  .g--over .g__cap {
+    left: 1.1rem; right: 1.1rem; bottom: 1rem; color: var(--c-cream); pointer-events: none;
+    opacity: 0; transform: translateY(0.7rem); transition: opacity var(--dur-slow) var(--ease-reveal), transform var(--dur-slow) var(--ease-reveal);
+  }
+  .g--over .g__no { color: var(--c-ember); } .g--over .g__label { color: rgba(243, 233, 216, 0.8); }
+  .g--over .g__btn:hover ~ .g__cap, .g--over .g__btn:focus-visible ~ .g__cap { opacity: 1; transform: none; }
+  .g--below .g__cap { top: calc(100% + 0.9rem); left: 0; right: 0; }
+  .g--friends .g__cap { left: auto; width: 56%; text-align: right; grid-template-columns: 1fr auto; } /* clear of the snow photo that overlaps its left edge */
+  .g--friends .g__text { grid-column: 1 / -1; }
+  .g--warm .g__cap { top: 1rem; bottom: auto; } /* the bun photo overlaps its foot */
+  .g__text { font-size: clamp(1.2rem, 1.9vw, 1.9rem); }
+  .g--road .g__text, .g--friends .g__text { font-size: clamp(1.5rem, 2.6vw, 2.6rem); }
+}
+@media (prefers-reduced-motion: reduce) { .g__zoom, .g__veil, .g__cap { transition: none; } }

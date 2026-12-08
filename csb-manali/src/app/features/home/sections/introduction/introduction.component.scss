@@ -1,0 +1,90 @@
+@use 'styles/breakpoints' as bp;
+
+:host { display: block; }
+
+.intro {
+  position: relative; overflow-x: clip; isolation: isolate;
+  padding-top: calc(var(--section-space) * 0.8);
+  padding-bottom: calc(var(--section-space) + clamp(4rem, 12vw, 11rem)); /* room for the story ridge */
+}
+
+/* oversized chapter numeral, outlined, drifting */
+.intro__num {
+  position: absolute; z-index: 0; right: -2vw; top: 6%; pointer-events: none; user-select: none;
+  font-family: var(--font-label); font-size: clamp(14rem, 42vw, 42rem); line-height: 0.8;
+  color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+/* ink-line mountains along the foot of the section */
+.intro__range { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(8rem, 18vw, 16rem); pointer-events: none; }
+.intro__range path { fill: none; stroke: var(--ink); stroke-linejoin: round; stroke-linecap: round; }
+.draw--far { stroke-width: 1.2; opacity: 0.22; }
+.draw--near { stroke-width: 1.6; opacity: 0.4; }
+
+.intro__grid {
+  position: relative; z-index: 1;
+  display: grid; gap: var(--space-7);
+  @include bp.up(md) {
+    grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); row-gap: var(--space-6);
+  }
+}
+
+.intro__meta { display: grid; gap: var(--space-2); @include bp.up(md) { grid-column: 1 / span 5; } }
+.intro__coords { color: var(--ink-muted); }
+
+/* ---------- headline ---------- */
+.intro__title {
+  display: grid; margin: 0; color: var(--ink);
+  font-family: var(--font-display); font-weight: 300; text-transform: uppercase;
+  line-height: 0.84; letter-spacing: -0.03em;
+  @include bp.up(md) { grid-column: 1 / -1; }
+}
+.intro__l { display: block; }
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.08em 0.12em 0; margin: -0.06em 0 -0.12em; }
+.w { display: inline-block; will-change: transform; }
+
+.intro__l1 {
+  display: flex; align-items: center; gap: 1rem;
+  font-family: var(--font-label); font-weight: 400; letter-spacing: 0.14em; line-height: 1;
+  font-size: clamp(1.4rem, 4.4vw, 3.4rem); color: var(--accent);
+}
+.intro__rule { display: block; width: clamp(2rem, 8vw, 7rem); height: 1px; background: currentColor; transform-origin: left center; }
+
+.intro__l2 {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 0 0.18em;
+  font-size: clamp(4.25rem, 24vw, 17rem); margin-top: 0.04em;
+  @include bp.up(md) { justify-content: flex-end; flex-wrap: nowrap; font-size: clamp(6rem, 12.5vw, 15rem); }
+}
+.intro__ringwrap { position: relative; display: inline-block; }
+.intro__ring {
+  position: absolute; z-index: 2; left: -7%; top: -6%; width: 114%; height: 112%; overflow: visible; pointer-events: none;
+}
+.intro__ring path { fill: none; stroke: var(--c-terracotta); stroke-width: 3; stroke-linecap: round; }
+
+.intro__l3 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.3em;
+  margin-top: 0.06em;
+  @include bp.up(md) { padding-left: 8%; }
+}
+.w--sm { font-family: var(--font-label); font-size: clamp(1.4rem, 4.4vw, 3.4rem); letter-spacing: 0.14em; line-height: 1; color: var(--accent); }
+.w--xl { font-size: clamp(3.4rem, 15vw, 12.5rem); @include bp.up(md) { font-size: clamp(3.4rem, 12.5vw, 12.5rem); } font-style: italic; font-weight: 300; color: var(--c-terracotta-ink); letter-spacing: -0.035em; overflow-wrap: anywhere; }
+
+/* ---------- aside ---------- */
+.intro__aside {
+  display: grid; gap: var(--space-5); align-content: start;
+  @include bp.up(md) { grid-column: 8 / span 5; margin-top: calc(var(--space-6) * -1); }
+}
+.intro__cup { width: 4.5rem; height: auto; overflow: visible; color: var(--c-terracotta-ink); }
+.intro__cup path, .intro__cup ellipse { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.intro__body { max-width: 36ch; font-size: var(--fs-body-l); line-height: 1.6; color: var(--ink-muted); }
+
+/* ---------- rotating stamp ---------- */
+.intro__stamp {
+  color: var(--c-terracotta-ink); width: clamp(6.5rem, 14vw, 10rem);
+  @include bp.up(md) { grid-column: 1 / span 2; grid-row: 3; align-self: start; margin-top: var(--space-4); }
+}
+.intro__stamp svg { width: 100%; height: auto; overflow: visible; }
+.intro__stamp text { font-family: var(--font-label); font-size: 12.5px; letter-spacing: 0.22em; fill: currentColor; }
+.intro__stamp-spin { transform-origin: 70px 70px; animation: stamp-spin 48s linear infinite; }
+@keyframes stamp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .intro__stamp-spin { animation: none; } }

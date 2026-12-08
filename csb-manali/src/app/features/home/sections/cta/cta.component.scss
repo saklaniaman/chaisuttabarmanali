@@ -1,0 +1,52 @@
+@use 'styles/breakpoints' as bp;
+
+:host { display: block; position: relative; z-index: 3; }
+
+.cta { position: relative; isolation: isolate; height: 240vh; background: #0d0f0e; @include bp.down(md) { height: 190vh; } }
+.cta__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --glow: 0.55; background: #0d0f0e; }
+
+/* ---------- the scene (clipped as it arrives) ---------- */
+.cta__frame { position: absolute; inset: 0; z-index: 0; overflow: hidden; will-change: clip-path; }
+.cta__plate { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 72%; transform-origin: 50% 52%; will-change: transform; }
+.cta__glow {
+  position: absolute; z-index: 1; left: 50%; top: 68%; width: 96vmax; height: 96vmax; margin: -48vmax 0 0 -48vmax; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 190, 110, calc(0.5 * var(--glow))), rgba(226, 160, 79, calc(0.18 * var(--glow))) 42%, transparent 72%);
+}
+.cta__fog { position: absolute; z-index: 2; left: -25%; width: 150%; pointer-events: none; will-change: transform; animation: cfog 46s var(--ease-drift) infinite alternate; }
+.cta__fog--a { bottom: 16%; height: 36%; background: radial-gradient(38% 50% at 25% 60%, rgba(214, 212, 206, 0.22), transparent 72%), radial-gradient(40% 50% at 78% 50%, rgba(214, 212, 206, 0.16), transparent 72%); }
+.cta__fog--b { bottom: 0; height: 30%; animation-duration: 60s; animation-direction: alternate-reverse; background: radial-gradient(45% 55% at 40% 65%, rgba(230, 228, 222, 0.2), transparent 74%), radial-gradient(35% 50% at 85% 55%, rgba(230, 228, 222, 0.14), transparent 74%); }
+@keyframes cfog { to { transform: translate3d(8%, 0, 0); } }
+.cta__ridge { position: absolute; z-index: 3; left: -5%; bottom: -2%; width: 110%; height: 42%; max-width: none; object-fit: cover; object-position: 50% 100%; filter: brightness(0.3) saturate(0.6); opacity: 0.85; transform-origin: 50% 100%; will-change: transform; }
+.cta__pines { position: absolute; z-index: 4; left: -5%; bottom: -2%; width: 110%; height: 78%; max-width: none; object-fit: cover; object-position: 50% 100%; filter: brightness(0.7); transform-origin: 50% 100%; will-change: transform; @include bp.down(md) { height: 52%; } }
+.cta__shade {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(180deg, rgba(13, 15, 14, 0.8) 0%, rgba(13, 15, 14, 0.3) 38%, rgba(13, 15, 14, 0) 58%, rgba(23, 22, 20, 0.85) 100%), radial-gradient(120% 90% at 50% 62%, transparent 45%, rgba(8, 9, 8, 0.7));
+}
+.cta__sparks { position: absolute; z-index: 5; left: 51%; bottom: 40%; width: 6%; height: 30%; pointer-events: none; }
+.cta__sparks i { position: absolute; bottom: 0; left: calc(var(--n, 0) * 16%); width: 3px; height: 3px; border-radius: 50%; background: var(--c-bonfire); box-shadow: 0 0 6px var(--c-bonfire); opacity: 0; animation: cspark 3.6s ease-out infinite; animation-delay: calc(var(--n, 0) * -0.6s); }
+.cta__sparks i:nth-child(1) { --n: 0; } .cta__sparks i:nth-child(2) { --n: 1; } .cta__sparks i:nth-child(3) { --n: 2; } .cta__sparks i:nth-child(4) { --n: 3; } .cta__sparks i:nth-child(5) { --n: 4; } .cta__sparks i:nth-child(6) { --n: 5; }
+@keyframes cspark { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -130px); } }
+
+/* ---------- copy ---------- */
+.cta__label { position: absolute; z-index: 7; left: var(--container-pad); top: calc(env(safe-area-inset-top, 0px) + 6.5rem); }
+.cta__title {
+  position: absolute; z-index: 7; left: 0; right: 0; top: 11vh; margin: 0; padding-inline: var(--container-pad); display: grid; gap: 0.02em;
+  font-family: var(--font-display); font-weight: 300; text-transform: uppercase; line-height: 0.86; letter-spacing: -0.03em; color: var(--c-cream);
+  text-shadow: 0 2px 50px rgba(8, 9, 8, 0.7);
+  @include bp.down(md) { top: 15svh; }
+}
+.cta__line { display: block; will-change: transform; }
+.cta__l1 { font-family: var(--font-label); font-weight: 400; letter-spacing: 0.16em; font-size: clamp(1.5rem, 3.6vw, 3.2rem); color: var(--c-ember); line-height: 1; margin-bottom: 0.3em; }
+.cta__l2 { font-size: clamp(2.4rem, 8.4vw, 10rem); white-space: nowrap; @include bp.down(md) { font-size: 14vw; white-space: normal; } }
+.cta__l3 { font-size: clamp(2rem, 6.2vw, 7.2rem); white-space: nowrap; @include bp.down(md) { font-size: 7.4vw; } font-style: italic; color: var(--c-ember); text-align: right; letter-spacing: -0.025em; }
+.cta__title .split-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }
+
+.cta__act { position: absolute; z-index: 8; left: 0; right: 0; bottom: 9vh; display: grid; justify-items: center; gap: var(--space-4); text-align: center; padding-inline: var(--container-pad); @include bp.down(md) { bottom: 7svh; } }
+.cta__sub { margin: 0; color: rgba(243, 233, 216, 0.78); font-size: var(--fs-caption); letter-spacing: 0.04em; text-shadow: 0 1px 20px rgba(8, 9, 8, 0.8); }
+
+/* ---------- reduced motion: one static, complete composition ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cta { height: 100svh; }
+  .cta__fog, .cta__sparks i { animation: none; }
+  .cta__act { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+}

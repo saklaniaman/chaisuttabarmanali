@@ -1,0 +1,123 @@
+@use 'styles/breakpoints' as bp;
+
+:host {
+  display: block;
+  --fs-hero: clamp(5.5rem, 27vw, 9rem);
+  @include bp.up(md) { --fs-hero: clamp(7rem, 15vw, 14rem); }
+}
+
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: 100vh; min-height: 100svh;
+  background: var(--c-charcoal);
+  display: grid; align-items: start;
+  @include bp.up(md) { align-items: end; }
+}
+
+/* ---------- scenery ---------- */
+.hero__stage { position: absolute; inset: 0; z-index: 0; transform-origin: 62% 72%; }
+.hero__sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #131c22 0%, #243642 26%, #4a5f6b 48%, #9a8f88 64%, #d49f78 76%, #7a6a5e 88%, #1b2220 100%);
+}
+.hero__sun {
+  position: absolute; left: 52%; top: 28%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax;
+  background: radial-gradient(closest-side, rgba(255, 196, 120, 0.65), rgba(226, 160, 79, 0.22) 45%, transparent 72%);
+  @include bp.down(md) { left: 62%; top: 38%; }
+}
+.layer {
+  position: absolute; left: -5%; width: 110%; max-width: none; bottom: -1%;
+  object-fit: cover; object-position: 50% 100%;
+  pointer-events: none; user-select: none; will-change: transform;
+}
+.layer--far { height: 42%; @include bp.up(md) { height: 90%; } }
+.layer--ridge { height: 36%; @include bp.up(md) { height: 70%; } }
+.layer--forest-mid { height: 30%; @include bp.up(md) { height: 56%; } }
+.layer--forest-near { height: 40%; @include bp.up(md) { height: 74%; } }
+
+.hero__fog {
+  position: absolute; left: -25%; width: 150%; pointer-events: none; will-change: transform;
+  animation: fog-drift 38s var(--ease-drift) infinite alternate;
+}
+.hero__fog--back {
+  bottom: 30%; height: 34%;
+  background:
+    radial-gradient(38% 46% at 24% 55%, rgba(214, 212, 206, 0.34), transparent 72%),
+    radial-gradient(44% 50% at 72% 50%, rgba(214, 212, 206, 0.26), transparent 72%);
+}
+.hero__fog--mid {
+  bottom: 8%; height: 34%; animation-duration: 52s; animation-direction: alternate-reverse;
+  background:
+    radial-gradient(46% 50% at 30% 60%, rgba(228, 226, 220, 0.30), transparent 74%),
+    radial-gradient(40% 46% at 80% 55%, rgba(228, 226, 220, 0.22), transparent 74%);
+}
+/* keeps cream text legible over snow on phones */
+.hero__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 12, 11, 0.62) 0%, rgba(10, 12, 11, 0.5) 62%, rgba(10, 12, 11, 0) 84%);
+  @include bp.up(md) { display: none; }
+}
+.hero__ground-mist {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 28%; pointer-events: none;
+  background: linear-gradient(0deg, rgba(10, 12, 11, 0.85), rgba(10, 12, 11, 0));
+}
+@keyframes fog-drift { to { transform: translate3d(8%, 0, 0); } }
+
+.hero__particles { z-index: 2; }
+
+/* ---------- foreground kulhad ---------- */
+.hero__cup {
+  position: absolute; z-index: 3; pointer-events: none;
+  /* mobile: centred, bleeding off the bottom */
+  left: 0; right: 0; margin-inline: auto; bottom: -3%; width: min(82vw, 26rem);
+  @include bp.up(md) { left: auto; right: 3vw; margin: 0; bottom: -5%; width: clamp(24rem, 40vw, 46rem); }
+}
+.hero__cup-inner { position: relative; will-change: transform; }
+.hero__cup-img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
+.steam {
+  /* mouth of the kulhad is at 50% x / ~33% y of the artwork */
+  left: 27%; width: 46%; bottom: 66%; height: 0;
+}
+
+/* ---------- typography ---------- */
+.hero__copy {
+  position: relative; z-index: 4;
+  display: grid; justify-items: start; gap: var(--space-5);
+  width: 100%; max-width: var(--container-max); margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 6.5rem) var(--container-pad) 2rem;
+  @include bp.up(md) { padding-bottom: clamp(5.5rem, 12vh, 8rem); max-width: 62%; margin-inline: 0; padding-left: var(--container-pad); }
+  @include bp.up(xl) { padding-left: max(var(--container-pad), calc((100vw - var(--container-max)) / 2 + var(--container-pad))); }
+}
+.hero__label { color: var(--c-ember); }
+.hero__title {
+  display: grid; justify-items: start; margin: 0;
+  font-family: var(--font-display); font-weight: 300; font-size: var(--fs-hero);
+  line-height: 0.82; letter-spacing: -0.035em; color: var(--c-cream);
+  text-shadow: 0 2px 40px rgba(10, 12, 11, 0.35);
+}
+.hero__line { display: block; }
+.hero__mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.08em 0.1em 0.14em 0; margin: -0.08em 0 -0.14em; }
+.hero__word { display: inline-block; will-change: transform; }
+.hero__line--in {
+  display: flex; align-items: center; gap: 0.5em;
+  font-size: 0.34em; font-style: italic; font-weight: 400; letter-spacing: 0; line-height: 1;
+  margin: 0.1em 0 0.12em 0.9em;
+  color: var(--c-ember);
+}
+.hero__rule { display: block; width: 2.4em; height: 1px; background: currentColor; transform-origin: left center; }
+.hero__sub { max-width: 30ch; color: color-mix(in srgb, var(--c-cream) 82%, transparent); font-size: var(--fs-body-l); line-height: 1.5; }
+.hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+
+/* ---------- scroll cue ---------- */
+.hero__scroll {
+  position: absolute; z-index: 4; bottom: 1.5rem; left: var(--container-pad);
+  display: none; align-items: center; gap: var(--space-3); color: var(--c-cream);
+  @include bp.up(md) { display: flex; }
+}
+.hero__scroll-label { opacity: 0.8; }
+.hero__scroll-line { position: relative; display: block; width: 1px; height: 3.5rem; background: color-mix(in srgb, var(--c-cream) 30%, transparent); overflow: hidden; transform-origin: top; }
+.hero__scroll-dot { position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--c-bonfire); animation: scroll-cue 2.2s var(--ease-settle) infinite; }
+@keyframes scroll-cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
+
+/* fog thickens into the cream intro section */
+.hero__veil { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: linear-gradient(180deg, transparent 40%, var(--c-cream) 100%); }

@@ -1,0 +1,5 @@
+// Global styles stay small: tokens, base, type, texture. Everything else lives in component SCSS.
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/typography';
+@use 'styles/texture';
