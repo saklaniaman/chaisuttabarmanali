@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
  */
 export class GsapScope {
   private ctx?: gsap.Context;
+  private readonly mms: gsap.MatchMedia[] = [];
 
   constructor(
     private readonly zone: NgZone,
@@ -26,7 +27,16 @@ export class GsapScope {
     });
   }
 
+  /** A matchMedia that is reverted together with this scope (no leaks, no manual cleanup). Call inside run(). */
+  matchMedia(): gsap.MatchMedia {
+    const mm = gsap.matchMedia();
+    this.mms.push(mm);
+    return mm;
+  }
+
   revert(): void {
+    this.mms.forEach((m) => m.revert());
+    this.mms.length = 0;
     this.ctx?.revert();
     this.ctx = undefined;
   }

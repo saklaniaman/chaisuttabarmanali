@@ -7,6 +7,7 @@ import { MotionService } from '../../../../core/services/motion.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { SteamComponent } from './parts/steam/steam.component';
 import { ParticleFieldComponent } from './parts/particle-field/particle-field.component';
+import { DIST, DUR, SCRUB, STAGGER } from '../../../../core/motion/motion.tokens';
 
 const MASK_OUT = 'inset(100% 0% 0% 0%)';
 
@@ -77,6 +78,7 @@ export class HeroComponent {
   private qa(sel: string): NodeListOf<HTMLElement> { return this.host.querySelectorAll<HTMLElement>(sel); }
 
   constructor() {
+    this.motion.watchPlayback(this.host); // pauses ambient CSS loops while off-screen
     afterNextRender(() => {
       this.signalAssetsReady();
       this.scope.run(() => {
@@ -106,12 +108,12 @@ export class HeroComponent {
       .from(q('.layer--forest-mid'), { clipPath: MASK_OUT, duration: 1.9, ease: 'power3.inOut' }, 0.55)
       .from(q('.layer--forest-near'), { clipPath: MASK_OUT, duration: 1.8, ease: 'power3.inOut' }, 0.75)
       .from(this.qa('.hero__fog, .hero__ground-mist, .hero__scrim'), { opacity: 0, duration: 2.4, stagger: 0.3, ease: 'power1.out' }, 0.6)
-      .from(q('.hero__label'), { autoAlpha: 0, y: 12, duration: 1 }, 0.9)
-      .from(this.qa('.hero__word'), { yPercent: 115, duration: 1.6, stagger: 0.14 }, 1.0)
+      .from(q('.hero__label'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal }, 0.9)
+      .from(this.qa('.hero__word'), { yPercent: 115, duration: DUR.display, stagger: STAGGER.display }, 1.0)
       .from(q('.hero__rule'), { scaleX: 0, duration: 1.2, ease: 'expo.inOut' }, 1.5)
-      .from(q('.hero__sub'), { autoAlpha: 0, y: 16, duration: 1.1 }, 1.6)
-      .from(q('.hero__cta').children, { autoAlpha: 0, y: 20, duration: 1, stagger: 0.1 }, 1.75)
-      .from(q('.hero__cup-inner'), { yPercent: 22, autoAlpha: 0, filter: 'blur(12px)', duration: 2.2, clearProps: 'filter' }, 0.9)
+      .from(q('.hero__sub'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal }, 1.6)
+      .from(q('.hero__cta').children, { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: 0.1 }, 1.75)
+      .from(q('.hero__cup-inner'), { yPercent: 18, autoAlpha: 0, duration: DUR.zoom }, 0.9)
       .from(q('.steam'), { autoAlpha: 0, duration: 2 }, 2.0)
       .from(q('.hero__scroll'), { autoAlpha: 0, duration: 1 }, 2.3)
       .from(q('.hero__scroll-line'), { scaleY: 0, duration: 1.2, ease: 'expo.inOut' }, 2.3);
@@ -120,13 +122,12 @@ export class HeroComponent {
 
   /** Layered scroll parallax, scrubbed. Heavier on desktop, calmer on phones. */
   private buildScroll(): void {
-    const mm = gsap.matchMedia();
-    this.destroyRef.onDestroy(() => mm.revert());
+    const mm = this.scope.matchMedia(); // reverted with the scope
     mm.add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
       const k = (ctx.conditions as { desktop: boolean }).desktop ? 1 : 0.45;
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: this.host, start: 'top top', end: 'bottom top', scrub: k === 1 ? 0.8 : true },
+        scrollTrigger: { trigger: this.host, start: 'top top', end: 'bottom top', scrub: k === 1 ? SCRUB.smooth : SCRUB.crisp },
       });
       tl.to(this.q('.layer--far'), { yPercent: 6 * k }, 0)
         .to(this.q('.layer--ridge'), { yPercent: 12 * k }, 0)

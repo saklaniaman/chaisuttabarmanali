@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
 import { gsap } from 'gsap';
 import { MotionService } from '../../../../../../core/services/motion.service';
 
@@ -24,7 +24,7 @@ interface Wisp { path: 0 | 1 | 2; x: number; w: number; dur: number; delay: numb
         </linearGradient>
       </defs>
     </svg>
-    @for (w of wisps; track $index) {
+    @for (w of shown(); track $index) {
       <div class="wisp" [style.left.%]="w.x" [style.width.%]="w.w">
         <svg class="wisp__svg" viewBox="0 0 120 300" aria-hidden="true" focusable="false"
              [style.--dur]="w.dur + 's'" [style.--delay]="w.delay + 's'" [style.--blur]="w.blur + 'px'" [style.--drift]="w.drift"
@@ -41,6 +41,9 @@ export class SteamComponent {
     'M50 300 C90 258 14 222 54 178 C90 138 22 98 58 54 C72 34 56 18 52 4 C46 22 60 38 46 58 C8 98 84 140 70 182 C44 224 104 260 68 300 Z',
     'M62 300 C30 270 86 236 56 196 C28 158 82 126 62 84 C54 64 66 40 60 8 C72 44 64 66 74 86 C98 126 40 160 76 198 C100 236 44 272 76 300 Z',
   ];
+  /** How many wisps to draw (each is a blurred layer). Hero: 5. Secondary scenes: 3. */
+  readonly count = input(5);
+  protected readonly shown = computed(() => this.wisps.slice(0, this.count()));
   protected readonly wisps: Wisp[] = [
     { path: 0, x: 6, w: 34, dur: 9, delay: 0, blur: 6, drift: '-14%', flip: false },
     { path: 1, x: 32, w: 40, dur: 11, delay: 2.2, blur: 8, drift: '10%', flip: true },

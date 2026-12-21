@@ -20,11 +20,14 @@ export class MotionService {
 
   constructor() {
     if (!this.browser) return;
-    gsap.registerPlugin(ScrollTrigger);
+    // GSAP's ticker and ScrollTrigger's scroll listeners must live OUTSIDE Angular's zone, or every frame / scroll event
+    // would trigger change detection.
+    this.zone.runOutsideAngular(() => gsap.registerPlugin(ScrollTrigger));
 
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     this.reduced.set(mq.matches);
-    mq.addEventListener('change', (e) => this.reduced.set(e.matches));
+    // Switching to "reduce" mid-session: the cleanest correct response is a reload (every hidden start-state is rebuilt as static).
+    mq.addEventListener('change', (e) => { this.reduced.set(e.matches); if (e.matches) location.reload(); });
 
     this.zone.runOutsideAngular(() => {
       ScrollTrigger.config({ ignoreMobileResize: true });
@@ -57,9 +60,26 @@ export class MotionService {
     this.zone.runOutsideAngular(() => this.readyQueue.splice(0).forEach((cb) => cb()));
   }
 
-  /** Debounced ScrollTrigger.refresh, for after lazy/deferred content changes layout. */
+  private refreshCall?: gsap.core.Tween;
+
+  /** Debounced ScrollTrigger.refresh: ten sections can ask within a few frames; only ONE refresh runs. */
   refresh(): void {
     if (!this.browser) return;
-    this.zone.runOutsideAngular(() => gsap.delayedCall(0.15, () => ScrollTrigger.refresh()));
+    this.zone.runOutsideAngular(() => {
+      this.refreshCall?.kill();
+      this.refreshCall = gsap.delayedCall(0.2, () => ScrollTrigger.refresh());
+    });
+  }
+
+  /**
+   * Pauses every CSS animation inside `el` while it is off-screen (class `is-paused`, see _base.scss).
+   * Ambient loops (fog, steam, sparks, rings) cost nothing when nobody can see them.
+   * Call from an injection context (constructor / field initializer).
+   */
+  watchPlayback(el: Element): void {
+    if (!this.browser || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-paused', !e.isIntersecting), { rootMargin: '120px 0px' });
+    io.observe(el);
+    inject(DestroyRef).onDestroy(() => io.disconnect());
   }
 }

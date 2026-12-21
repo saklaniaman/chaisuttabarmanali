@@ -5,6 +5,7 @@ import { MotionService } from '../../../../core/services/motion.service';
 import { splitWordsDeep } from '../../../../utils/animations';
 import { ParticleFieldComponent } from '../hero/parts/particle-field/particle-field.component';
 import { SteamComponent } from '../hero/parts/steam/steam.component';
+import { DIST, DUR, SCRUB, START, STAGGER } from '../../../../core/motion/motion.tokens';
 
 /**
  * 03 · The journey: road, forest, mist, snow, café, chai, conversation.
@@ -107,7 +108,7 @@ import { SteamComponent } from '../hero/parts/steam/steam.component';
             <div class="panel__big" aria-hidden="true">CHAI</div>
             <div class="panel__cup" aria-hidden="true">
               <img class="panel__cup-img" [src]="a.kulhad" alt="" width="700" height="800" fetchpriority="low" decoding="async" />
-              <app-steam class="steam" />
+              <app-steam class="steam" [count]="3" />
             </div>
             <div class="panel__copy">
               <p class="panel__label t-label">06 · The chai</p>
@@ -164,6 +165,7 @@ export class ManaliExperienceComponent {
   private hudIdx = -1;
 
   constructor() {
+    this.motion.watchPlayback(this.host); // pauses ambient CSS loops while off-screen
     afterNextRender(() => {
       // Split once (never inside matchMedia callbacks, which can re-run on resize).
       const titleWords = new Map<HTMLElement, HTMLElement[]>();
@@ -181,8 +183,7 @@ export class ManaliExperienceComponent {
     const track = this.q('.manali__track');
     const viewport = this.q('.manali__viewport');
     const panels = this.qa('.panel');
-    const mm = gsap.matchMedia();
-    this.destroyRef.onDestroy(() => mm.revert());
+    const mm = this.scope.matchMedia(); // reverted with the scope
 
     /* ------------------------- desktop: pinned horizontal journey ------------------------- */
     mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
@@ -193,29 +194,28 @@ export class ManaliExperienceComponent {
       const h = gsap.to(track, {
         x: () => -dist(), ease: 'none',
         scrollTrigger: {
-          trigger: root, start: 'top top', end: () => '+=' + len(), pin: true, scrub: 0.7,
+          trigger: root, start: 'top top', end: () => '+=' + len(), pin: true, scrub: SCRUB.smooth,
           anticipatePin: 1, invalidateOnRefresh: true, onUpdate: (self) => this.hud(self.progress, panels),
         },
       });
 
       panels.forEach((p, i) => {
-        const st = (extra: object = {}) => ({ trigger: p, containerAnimation: h, start: 'left right', end: 'right left', scrub: true, ...extra });
+        const st = (extra: object = {}) => ({ trigger: p, containerAnimation: h, start: 'left right', end: 'right left', scrub: SCRUB.crisp, ...extra });
         const back = this.q('.art--back', p); const front = this.q('.art--front', p); const big = this.q('.panel__big', p);
-        const art = this.q('.panel__art', p);
 
         // Depth: back plate lags, front plate leads, and the frame settles from a slow push-in.
         gsap.fromTo(back, { xPercent: 5 }, { xPercent: -5, ease: 'none', scrollTrigger: st() });
         if (front) gsap.fromTo(front, { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: st() });
-        gsap.fromTo(art, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: st({ end: 'center center' }) });
+        gsap.fromTo(front ? [back, front] : back, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: st({ end: 'center center' }) }); // images, not the masked wrapper
         // Scroll-linked typography: the oversized word slides against the camera.
         if (big) gsap.fromTo(big, { xPercent: 28 }, { xPercent: -28, ease: 'none', scrollTrigger: st() });
 
         // Copy: words rise out of masks, then label/caption/decorations stagger in; replays on the way back.
         const play = { trigger: p, containerAnimation: h, start: 'left 72%', toggleActions: 'play none none reverse' };
         const words = titleWords.get(p);
-        if (words?.length) gsap.from(words, { yPercent: 115, duration: 1.2, stagger: 0.06, ease: 'expo.out', scrollTrigger: play });
+        if (words?.length) gsap.from(words, { yPercent: 115, duration: DUR.text, stagger: STAGGER.words, ease: 'expo.out', scrollTrigger: play });
         gsap.from(this.qa('.panel__label, .panel__caption, .deco, .panel__cup', p), {
-          autoAlpha: 0, y: 18, duration: 1, stagger: 0.14, ease: 'expo.out', delay: 0.15,
+          autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: STAGGER.list, ease: 'expo.out', delay: 0.15,
           scrollTrigger: { ...play, start: 'left 62%' },
         });
         void i;
@@ -225,7 +225,7 @@ export class ManaliExperienceComponent {
       const tints = panels.map((p) => p.dataset['tint'] ?? '#000');
       const tintEl = this.q('.manali__tint');
       gsap.set(tintEl, { backgroundColor: tints[0] });
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top top', end: () => '+=' + len(), scrub: true, invalidateOnRefresh: true } });
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root, start: 'top top', end: () => '+=' + len(), scrub: SCRUB.crisp, invalidateOnRefresh: true } });
       tints.slice(1).forEach((c, i) => tl.to(tintEl, { backgroundColor: c, duration: 1 }, i));
       tl.to(this.q('.manali__fog--1'), { xPercent: -30, duration: tints.length - 1 }, 0)
         .to(this.q('.manali__fog--2'), { xPercent: 22, duration: tints.length - 1 }, 0);
@@ -237,12 +237,12 @@ export class ManaliExperienceComponent {
     mm.add('(max-width: 899px), (prefers-reduced-motion: reduce)', () => {
       if (this.scope.reduced) return; // fully static
       panels.forEach((p) => {
-        const scrub = { trigger: p, start: 'top bottom', end: 'bottom top', scrub: true };
+        const scrub = { trigger: p, start: 'top bottom', end: 'bottom top', scrub: SCRUB.crisp };
         gsap.fromTo(this.q('.art--back', p), { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: scrub });
-        gsap.from(this.q('.panel__art', p), { clipPath: 'inset(8% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 80%', once: true } });
+        gsap.from(this.q('.panel__art', p), { clipPath: 'inset(8% 0% 0% 0%)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: p, start: START.title, once: true } });
         const words = titleWords.get(p);
-        if (words?.length) gsap.from(words, { yPercent: 115, duration: 1.1, stagger: 0.05, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 55%', once: true } });
-        gsap.from(this.qa('.panel__label, .panel__caption, .panel__cup', p), { autoAlpha: 0, y: 14, duration: 0.9, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 55%', once: true } });
+        if (words?.length) gsap.from(words, { yPercent: 115, duration: DUR.text, stagger: STAGGER.words, ease: 'expo.out', scrollTrigger: { trigger: p, start: START.section, once: true } });
+        gsap.from(this.qa('.panel__label, .panel__caption, .panel__cup', p), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: STAGGER.list, ease: 'expo.out', scrollTrigger: { trigger: p, start: START.section, once: true } });
       });
     });
   }

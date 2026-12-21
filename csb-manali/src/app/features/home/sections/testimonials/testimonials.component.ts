@@ -4,6 +4,7 @@ import { TESTIMONIALS } from '../../../../data/testimonials.data';
 import { MotionService } from '../../../../core/services/motion.service';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { splitWordsDeep } from '../../../../utils/animations';
+import { DIST, DUR, SCRUB, START, STAGGER } from '../../../../core/motion/motion.tokens';
 
 /**
  * 07 · Kind words. One oversized quote at a time on a quiet, image-tinted backdrop.
@@ -81,9 +82,9 @@ export class TestimonialsComponent {
         // mask-split every quote once; only the active slide is shown, the others sit hidden
         this.words = this.qa('.slide__quote p').map((p) => splitWordsDeep(p));
         const section = this.q('.quotes');
-        gsap.from(this.words[0], { yPercent: 115, duration: 1.4, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: section, start: 'top 65%', once: true } });
-        gsap.from([this.q('.quotes__mark'), ...this.qa('.is-active .slide__by > *'), this.q('.quotes__ctrl')], { autoAlpha: 0, y: 16, duration: 1.1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: section, start: 'top 65%', once: true } });
-        gsap.fromTo(this.q('.quotes__mark'), { yPercent: 8 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true } });
+        gsap.from(this.words[0], { yPercent: 115, duration: DUR.text, stagger: STAGGER.words, ease: 'expo.out', scrollTrigger: { trigger: section, start: START.section, once: true } });
+        gsap.from([this.q('.quotes__mark'), ...this.qa('.is-active .slide__by > *'), this.q('.quotes__ctrl')], { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: section, start: START.section, once: true } });
+        gsap.fromTo(this.q('.quotes__mark'), { yPercent: 8 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: SCRUB.crisp } });
       });
       this.motion.refresh();
     });

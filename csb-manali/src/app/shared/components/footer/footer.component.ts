@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { NAV_LINKS, SITE } from '../../../data/site.data';
 import { MotionService } from '../../../core/services/motion.service';
 import { staggerIn } from '../../../utils/animations';
+import { DIST, DUR, START } from '../../../core/motion/motion.tokens';
 
 /**
  * The closing footer: calm, rustic and quiet. Logo (with a small steam interaction), navigation with animated underlines,
@@ -104,8 +105,8 @@ export class FooterComponent {
       this.scope.run(() => {
         if (this.scope.reduced) return;
         // subtle entrance: columns rise in turn, the sign-off fades, the giant wordmark slides up out of its mask
-        staggerIn(this.scope, [q('.footer__brand'), q('.footer__nav'), q('.footer__info'), q('.footer__base')], q('.footer__inner'), { y: 24, stagger: 0.12, start: 'top 85%' });
-        gsap.from(q('.footer__sign'), { autoAlpha: 0, y: 20, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: q('.footer__inner'), start: 'top 85%', once: true } });
+        staggerIn(this.scope, [q('.footer__brand'), q('.footer__nav'), q('.footer__info'), q('.footer__base')], q('.footer__inner'), { y: 24, stagger: 0.12, start: START.enter });
+        gsap.from(q('.footer__sign'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, ease: 'expo.out', scrollTrigger: { trigger: q('.footer__inner'), start: START.enter, once: true } });
         gsap.from(q('.footer__mark-i'), { yPercent: 100, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: q('.footer__mark'), start: 'top 100%', once: true } });
       });
     });

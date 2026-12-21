@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, afterNextRender, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, NgZone, afterNextRender, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { gsap } from 'gsap';
 import { NAV_LINKS, SITE } from '../../../data/site.data';
@@ -58,6 +58,7 @@ export class NavbarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly motion = inject(MotionService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly zone = inject(NgZone);
   private readonly scope = this.motion.createScope(this.host);
 
   protected readonly site = SITE;
@@ -71,7 +72,7 @@ export class NavbarComponent {
       // Scrolled state is a class toggle (no change detection per scroll event).
       const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 48);
       onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
+      this.zone.runOutsideAngular(() => window.addEventListener('scroll', onScroll, { passive: true })); // no change detection per scroll event
 
       // Leaving the mobile layout closes the panel.
       const mq = matchMedia('(min-width: 900px)');

@@ -4,6 +4,7 @@ import { STORY_ASSETS } from '../../../../data/story.data';
 import { MotionService } from '../../../../core/services/motion.service';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { clipReveal, drawPath, imageParallax, revealWordsDeep, scrubTo, scrubWords } from '../../../../utils/animations';
+import { DIST, DUR, SCRUB, START } from '../../../../core/motion/motion.tokens';
 
 /**
  * 02 · Field notes. A travel-journal spread on espresso: overlapping plates, a paper note,
@@ -95,7 +96,7 @@ export class StoryComponent {
   /** Ridge settles upward; the gold road is drawn across the cream/espresso seam. */
   private seam(section: HTMLElement): void {
     scrubTo(this.scope, this.q('.story__ridge'), { yPercent: 22 }, { yPercent: 0 }, section, 'top bottom', 'top 35%');
-    drawPath(this.scope, this.q<SVGGeometryElement>('.road'), { trigger: this.q('.story__road'), start: 'top 80%', end: 'bottom 30%', scrub: 0.8 });
+    drawPath(this.scope, this.q<SVGGeometryElement>('.road'), { trigger: this.q('.story__road'), start: START.title, end: 'bottom 30%', scrub: SCRUB.smooth });
     scrubTo(this.scope, this.q('.story__bgword'), { yPercent: 14 }, { yPercent: -18 }, section);
   }
 
@@ -103,26 +104,26 @@ export class StoryComponent {
     const big = this.q('.plate--big'); const small = this.q('.plate--small'); const note = this.q('.note');
     clipReveal(this.scope, this.q('.plate__frame', big), 'bottom');
     imageParallax(this.scope, this.q('.plate__img', big), this.q('.plate__frame', big), 12);
-    clipReveal(this.scope, this.q('.plate__frame', small), 'right', { start: 'top 88%' });
+    clipReveal(this.scope, this.q('.plate__frame', small), 'right', { start: START.enter });
     imageParallax(this.scope, this.q('.plate__img', small), this.q('.plate__frame', small), 8);
-    drawPath(this.scope, this.q<SVGGeometryElement>('.doodle path', small), { trigger: small, start: 'top 75%', duration: 1.2, delay: 0.8 });
-    this.qa<SVGGeometryElement>('.doodle path').slice(1).forEach((p) => drawPath(this.scope, p, { trigger: small, start: 'top 75%', duration: 0.6, delay: 1.9 }));
+    drawPath(this.scope, this.q<SVGGeometryElement>('.doodle path', small), { trigger: small, start: START.title, duration: 1.2, delay: 0.8 });
+    this.qa<SVGGeometryElement>('.doodle path').slice(1).forEach((p) => drawPath(this.scope, p, { trigger: small, start: START.title, duration: 0.6, delay: 1.9 }));
 
     this.scope.run(() => {
       if (this.scope.reduced) return;
-      gsap.from(small, { rotate: 10, y: 60, autoAlpha: 0, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: small, start: 'top 88%', once: true } });
-      gsap.from(note, { rotate: 7, y: 80, autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: note, start: 'top 92%', once: true } });
-      gsap.from(this.qa('.plate__cap'), { autoAlpha: 0, y: 8, duration: 1, delay: 0.8, stagger: 0.2, scrollTrigger: { trigger: big, start: 'top 70%', once: true } });
+      gsap.from(small, { rotate: 10, y: 60, autoAlpha: 0, duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: small, start: START.enter, once: true } });
+      gsap.from(note, { rotate: 7, y: 80, autoAlpha: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: note, start: START.enter, once: true } });
+      gsap.from(this.qa('.plate__cap'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, delay: 0.8, stagger: 0.2, scrollTrigger: { trigger: big, start: START.section, once: true } });
     });
   }
 
   private lead(section: HTMLElement): void {
     const lead = this.q('.story__lead');
-    revealWordsDeep(this.scope, lead, { stagger: 0.06, start: 'top 80%' });
+    revealWordsDeep(this.scope, lead, { stagger: 0.06, start: START.title });
     this.scope.run(() => {
       if (this.scope.reduced) return;
       // "rushing." gets struck through, then slowing down settles in.
-      gsap.fromTo(this.q('.strike'), { '--strike': 0 }, { '--strike': 1, duration: 1.1, delay: 1.3, ease: 'power2.inOut', scrollTrigger: { trigger: lead, start: 'top 78%', once: true } });
+      gsap.fromTo(this.q('.strike'), { '--strike': 0 }, { '--strike': 1, duration: 1.1, delay: 1.3, ease: 'power2.inOut', scrollTrigger: { trigger: lead, start: START.title, once: true } });
     });
     scrubTo(this.scope, this.q('.story__l2'), { xPercent: 5 }, { xPercent: -4 }, lead);
     scrubTo(this.scope, this.q('.story__l1'), { xPercent: -3 }, { xPercent: 3 }, lead);
@@ -131,10 +132,10 @@ export class StoryComponent {
 
   private fors(): void {
     this.qa('.for').forEach((li, i) => {
-      revealWordsDeep(this.scope, this.q('.for__text', li), { start: 'top 88%' });
+      revealWordsDeep(this.scope, this.q('.for__text', li), { start: START.enter });
       this.scope.run(() => {
         if (this.scope.reduced) return;
-        gsap.from(this.q('.for__rule', li), { scaleX: 0, duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: li, start: 'top 88%', once: true } });
+        gsap.from(this.q('.for__rule', li), { scaleX: 0, duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: li, start: START.enter, once: true } });
       });
       scrubTo(this.scope, this.q('.for__num', li), { yPercent: 35 }, { yPercent: -35 }, li);
       scrubTo(this.scope, li, { xPercent: i % 2 ? 3 : -3 }, { xPercent: i % 2 ? -2 : 2 }, li);
@@ -150,7 +151,7 @@ export class StoryComponent {
       const paths = this.qa<SVGGeometryElement>('.fade');
       paths.forEach((p) => { p.setAttribute('pathLength', '1'); });
       gsap.set(paths, { strokeDasharray: 1 });
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: close, start: 'top 75%', end: 'bottom top', scrub: 0.8 } });
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: close, start: START.title, end: 'bottom top', scrub: SCRUB.smooth } });
       tl.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, stagger: 0.08 })
         .to(paths, { strokeDashoffset: -1, duration: 0.45, stagger: 0.08 }, '+=0.2');
     });

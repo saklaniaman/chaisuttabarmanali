@@ -8,6 +8,7 @@ import { DeviceService } from '../../../../core/services/device.service';
 import { MotionService } from '../../../../core/services/motion.service';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { revealWordsDeep } from '../../../../utils/animations';
+import { DIST, DUR, SCRUB, START } from '../../../../core/motion/motion.tokens';
 
 type Filter = 'all' | MenuCategoryId;
 
@@ -163,16 +164,16 @@ export class MenuComponent {
       this.scope.run(() => {
         if (this.scope.reduced) return;
         revealWordsDeep(this.scope, this.q('.menu__title'), { stagger: 0.07 });
-        gsap.from(this.qa('.chip'), { autoAlpha: 0, y: 14, duration: 0.9, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: this.q('.menu__filters'), start: 'top 90%', once: true } });
+        gsap.from(this.qa('.chip'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: this.q('.menu__filters'), start: START.enter, once: true } });
 
         // Staggered card entrance (batched, so cards in the same row rise together).
         const inners = this.qa('.card__inner');
         gsap.set(inners, { autoAlpha: 0, y: 50, scale: 0.96 });
         ScrollTrigger.batch(inners, {
-          start: 'top 92%', once: true,
+          start: START.enter, once: true,
           onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, scale: 1, duration: 1.1, stagger: 0.09, ease: 'expo.out', overwrite: true }),
         });
-        gsap.fromTo(this.q('.menu__bg'), { xPercent: 8 }, { xPercent: -12, ease: 'none', scrollTrigger: { trigger: this.host, start: 'top bottom', end: 'bottom top', scrub: true } });
+        gsap.fromTo(this.q('.menu__bg'), { xPercent: 8 }, { xPercent: -12, ease: 'none', scrollTrigger: { trigger: this.host, start: 'top bottom', end: 'bottom top', scrub: SCRUB.crisp } });
         this.initTilt(grid);
       });
       this.motion.refresh();

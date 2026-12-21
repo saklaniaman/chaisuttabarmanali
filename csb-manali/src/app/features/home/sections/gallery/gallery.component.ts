@@ -6,6 +6,7 @@ import { MotionService } from '../../../../core/services/motion.service';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { revealWordsDeep } from '../../../../utils/animations';
 import { LightboxComponent } from './lightbox/lightbox.component';
+import { DIST, DUR, SCRUB, START } from '../../../../core/motion/motion.tokens';
 
 const CLIP = { top: 'inset(0% 0% 100% 0%)', right: 'inset(0% 0% 0% 100%)', bottom: 'inset(100% 0% 0% 0%)', left: 'inset(0% 100% 0% 0%)' } as const;
 
@@ -73,7 +74,7 @@ export class GalleryComponent {
         if (this.scope.reduced) return;
         const figs = this.qa('.g');
         revealWordsDeep(this.scope, this.q('.gallery__title'), { stagger: 0.07 });
-        gsap.from([this.q('.gallery__sub'), this.q('.gallery__head app-section-label')], { autoAlpha: 0, y: 14, duration: 1, stagger: 0.1, scrollTrigger: { trigger: this.q('.gallery__head'), start: 'top 85%', once: true } });
+        gsap.from([this.q('.gallery__sub'), this.q('.gallery__head app-section-label')], { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: 0.1, scrollTrigger: { trigger: this.q('.gallery__head'), start: START.enter, once: true } });
 
         // initial (hidden) states: each frame is clipped from its own direction and its image is zoomed in
         figs.forEach((f) => {
@@ -84,7 +85,7 @@ export class GalleryComponent {
 
         // staggered reveal: figures entering the viewport together are offset by 0.14s each
         ScrollTrigger.batch(figs, {
-          start: 'top 88%', once: true,
+          start: START.enter, once: true,
           onEnter: (batch) => (batch as HTMLElement[]).forEach((f, i) => {
             gsap.timeline({ delay: i * 0.14 })
               .to(this.q('.g__frame', f), { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
@@ -94,15 +95,15 @@ export class GalleryComponent {
         });
 
         // parallax: inner image drifts everywhere; the figures themselves drift at different speeds on desktop (overlaps shift = depth)
-        const mm = gsap.matchMedia();
+        const mm = this.scope.matchMedia();
         mm.add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
           const desktop = (ctx.conditions as { desktop: boolean }).desktop;
           figs.forEach((f) => {
-            const st = { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true };
+            const st = { trigger: f, start: 'top bottom', end: 'bottom top', scrub: SCRUB.crisp };
             gsap.fromTo(this.q('.g__img', f), { yPercent: desktop ? -7 : -4, scale: 1.16 }, { yPercent: desktop ? 7 : 4, scale: 1.16, ease: 'none', scrollTrigger: st });
             if (desktop) { const p = Number(f.dataset['par'] ?? 0); gsap.fromTo(f, { yPercent: -p }, { yPercent: p, ease: 'none', scrollTrigger: st }); }
           });
-          gsap.fromTo(this.q('.gallery__bg'), { xPercent: 6 }, { xPercent: -10, ease: 'none', scrollTrigger: { trigger: this.host, start: 'top bottom', end: 'bottom top', scrub: true } });
+          gsap.fromTo(this.q('.gallery__bg'), { xPercent: 6 }, { xPercent: -10, ease: 'none', scrollTrigger: { trigger: this.host, start: 'top bottom', end: 'bottom top', scrub: SCRUB.crisp } });
         });
         this.motion.refresh();
       });

@@ -56,7 +56,7 @@
 .card__inner {
   position: relative; overflow: hidden; border-radius: 1.1rem; background: #1a1310;
   border: 1px solid rgba(243, 233, 216, 0.1); box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.8);
-  transform-style: preserve-3d; will-change: transform; transition: border-color var(--dur-base);
+   transition: border-color var(--dur-base);
 }
 .card:hover .card__inner { border-color: rgba(182, 95, 58, 0.7); }
 
@@ -96,8 +96,7 @@
 
 .card__toggle {
   position: absolute; z-index: 5; top: 0.9rem; right: 0.9rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; cursor: pointer;
-  border-radius: 50%; border: 1px solid rgba(243, 233, 216, 0.5); background: rgba(14, 10, 8, 0.4); color: var(--c-cream);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-radius: 50%; border: 1px solid rgba(243, 233, 216, 0.5); background: rgba(14, 10, 8, 0.62); color: var(--c-cream);
   transition: transform var(--dur-base) var(--ease-reveal), background var(--dur-base), border-color var(--dur-base);
   &:hover { background: var(--c-terracotta); border-color: var(--c-terracotta); }
 }

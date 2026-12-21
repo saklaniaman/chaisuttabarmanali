@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, afterNextRender, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { gsap } from 'gsap';
 import { DeviceService } from '../../../core/services/device.service';
@@ -51,8 +51,9 @@ export class ButtonComponent {
     const device = inject(DeviceService);
     const motion = inject(MotionService);
     const destroyRef = inject(DestroyRef);
+    const zone = inject(NgZone);
 
-    afterNextRender(() => {
+    afterNextRender(() => zone.runOutsideAngular(() => {
       if (!this.magnetic() || !device.finePointer || motion.reduced()) return;
       const xTo = gsap.quickTo(host, 'x', { duration: 0.5, ease: 'power3' });
       const yTo = gsap.quickTo(host, 'y', { duration: 0.5, ease: 'power3' });
@@ -69,6 +70,6 @@ export class ButtonComponent {
         host.removeEventListener('pointerleave', leave);
         gsap.killTweensOf(host);
       });
-    });
+    }));
   }
 }

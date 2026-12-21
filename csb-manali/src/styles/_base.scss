@@ -45,13 +45,18 @@ a { color: inherit; }
 
 // Created at runtime by splitWords() so they must be global.
 .split-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
-.split-word { display: inline-block; will-change: transform; }
+.split-word { display: inline-block; } /* no permanent will-change: hundreds of words would each get a GPU layer */
 
+/* Ambient loops pause while their section is off-screen (toggled by MotionService.watchPlayback). */
+.is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }
+
+/* Reduced motion: no looping or keyframed motion at all, near-instant transitions, no smooth scrolling.
+   (JS-driven motion is skipped separately; see MotionService.reduced.) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

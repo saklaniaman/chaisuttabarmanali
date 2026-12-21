@@ -36,7 +36,7 @@
 .layer--forest-near { height: 40%; @include bp.up(md) { height: 74%; } }
 
 .hero__fog {
-  position: absolute; left: -25%; width: 150%; pointer-events: none; will-change: transform;
+  position: absolute; left: -25%; width: 150%; pointer-events: none;
   animation: fog-drift 38s var(--ease-drift) infinite alternate;
 }
 .hero__fog--back {
@@ -72,7 +72,7 @@
   left: 0; right: 0; margin-inline: auto; bottom: -3%; width: min(82vw, 26rem);
   @include bp.up(md) { left: auto; right: 3vw; margin: 0; bottom: -5%; width: clamp(24rem, 40vw, 46rem); }
 }
-.hero__cup-inner { position: relative; will-change: transform; }
+.hero__cup-inner { position: relative; }
 .hero__cup-img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
 .steam {
   /* mouth of the kulhad is at 50% x / ~33% y of the artwork */
@@ -97,7 +97,7 @@
 }
 .hero__line { display: block; }
 .hero__mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.08em 0.1em 0.14em 0; margin: -0.08em 0 -0.14em; }
-.hero__word { display: inline-block; will-change: transform; }
+.hero__word { display: inline-block; }
 .hero__line--in {
   display: flex; align-items: center; gap: 0.5em;
   font-size: 0.34em; font-style: italic; font-weight: 400; letter-spacing: 0; line-height: 1;
