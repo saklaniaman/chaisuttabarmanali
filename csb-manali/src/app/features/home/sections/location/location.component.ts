@@ -7,6 +7,7 @@ import { MotionService } from '../../../../core/services/motion.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { clipReveal, imageParallax, revealWordsDeep, staggerIn } from '../../../../utils/animations';
+import { SCRUB, START } from '../../../../core/motion/motion.tokens';
 
 /**
  * 08 · Find us. Travel-journal layout: an illustrated mountain map (contours, river, road, a route that draws itself
@@ -103,16 +104,11 @@ export class LocationComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly motion = inject(MotionService);
   private readonly scope = this.motion.createScope(this.host);
-  // private q<T extends Element = HTMLElement>(s: string): T { return this.host.querySelector<T>(s)!; }
-  private q<T extends Element = HTMLElement>(
-  s: string,
-  parent: ParentNode = this.host
-): T {
-  return parent.querySelector<T>(s)!;
-}
+  private q<T extends Element = HTMLElement>(s: string): T { return this.host.querySelector<T>(s)!; }
   private qa<T extends Element = HTMLElement>(s: string): T[] { return Array.from(this.host.querySelectorAll<T>(s)); }
 
   constructor() {
+    this.motion.watchPlayback(this.host); // pauses ambient CSS loops while off-screen
     afterNextRender(() => {
       this.scope.run(() => {
         if (this.scope.reduced) return;
@@ -129,11 +125,13 @@ export class LocationComponent {
         gsap.set(route, { strokeDasharray: '0.012 0.012', strokeDashoffset: 0, opacity: 0 }); // dashed look is restored after the draw
         gsap.set([this.q('.m__marker'), this.q('.m__start'), this.qa('.m__peaks > g')], { autoAlpha: 0 });
         gsap.set(map, { clipPath: 'inset(100% 0% 0% 0%)' });
-        gsap.set(this.q('svg', map), { scale: 1.14 });
+        // gsap.set(this.q('svg', map), { scale: 1.14 });
+        gsap.set(map.querySelector('svg'), { scale: 1.14 });
 
-        const tl = gsap.timeline({ scrollTrigger: { trigger: map, start: 'top 72%', once: true } });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: map, start: START.title, once: true } });
         tl.to(map, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
-          .to(this.q('svg', map), { scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
+          // .to(this.q('svg', map), { scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
+          .to(map.querySelector('svg'), { scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
           .to(strokes, { strokeDashoffset: 0, duration: 2.2, stagger: 0.06, ease: 'power2.inOut' }, 0.5)
           .to(this.qa('.m__peaks > g'), { autoAlpha: 1, duration: 0.9, stagger: 0.12, ease: 'power2.out' }, 1.1)
           .to(this.q('.m__start'), { autoAlpha: 1, duration: 0.6 }, 1.8)
@@ -144,16 +142,16 @@ export class LocationComponent {
           .fromTo(this.q('.m__marker'), { autoAlpha: 0, scale: 0.2, svgOrigin: `${this.map.marker.x} ${this.map.marker.y}` }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'back.out(2.2)' }, 4.5);
 
         /* --- parallax: peaks drift against the sheet; the café photo and the live map move at their own speeds --- */
-        const st = (trigger: Element, extra: object = {}) => ({ trigger, start: 'top bottom', end: 'bottom top', scrub: true, ...extra });
+        const st = (trigger: Element, extra: object = {}) => ({ trigger, start: 'top bottom', end: 'bottom top', scrub: SCRUB.crisp, ...extra });
         gsap.fromTo(this.q('.m__peaks'), { y: 14 }, { y: -14, ease: 'none', scrollTrigger: st(map) });
         gsap.fromTo(this.q('.loc__photo'), { yPercent: 10 }, { yPercent: -10, ease: 'none', scrollTrigger: st(this.q('.loc__mapwrap')) });
         gsap.fromTo(this.q('.loc__bg'), { xPercent: 6 }, { xPercent: -10, ease: 'none', scrollTrigger: st(section) });
       });
 
       // café photo + live map reveal (helpers set up their own scoped triggers)
-      clipReveal(this.scope, this.q('.loc__photo-frame'), 'left', { start: 'top 85%' });
+      clipReveal(this.scope, this.q('.loc__photo-frame'), 'left', { start: START.enter });
       imageParallax(this.scope, this.q('.loc__photo-img'), this.q('.loc__photo-frame'), 10);
-      clipReveal(this.scope, this.q('.live__frame'), 'right', { start: 'top 85%' });
+      clipReveal(this.scope, this.q('.live__frame'), 'right', { start: START.enter });
       this.motion.refresh();
     });
   }

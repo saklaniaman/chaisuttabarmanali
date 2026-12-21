@@ -215,6 +215,7 @@ export class KulhadScene {
 
   private readonly tick = (now: number): void => {
     if (!this.running) return;
+    if (this.lite && now - this.last < 22) { this.raf = requestAnimationFrame(this.tick); return; } // lite tier: ~45fps cap (steam does not need 60)
     const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.t += dt;
     this.update(dt);
     this.renderer.render(this.scene, this.camera);
@@ -236,7 +237,7 @@ export class KulhadScene {
   }
 
   private update(dt: number, timeOverride?: number): void {
-    const k = 1 - Math.pow(0.0005, dt), time = timeOverride ?? this.t, calm = this.opts.reduced;
+    const k = 1 - Math.pow(0.0001, dt), time = timeOverride ?? this.t, calm = this.opts.reduced;
     for (const key of STATE_KEYS) this.cur[key] += (this.state[key] - this.cur[key]) * k;
     this.pointer.x += (this.pointer.tx - this.pointer.x) * k * 0.7; this.pointer.y += (this.pointer.ty - this.pointer.y) * k * 0.7;
     const c = this.cur, p = this.pointer;

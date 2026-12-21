@@ -5,6 +5,7 @@ import { MotionService } from '../../../../core/services/motion.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { splitWordsDeep } from '../../../../utils/animations';
+import { DIST, DUR, EASE, SCRUB, START, STAGGER } from '../../../../core/motion/motion.tokens';
 
 /**
  * 09 · The closing scene. A tall section with a CSS-sticky stage: the café at dusk opens like a window (clip-path),
@@ -55,34 +56,35 @@ export class CtaComponent {
   private q<T extends Element = HTMLElement>(s: string): T { return this.host.querySelector<T>(s)!; }
 
   constructor() {
+    this.motion.watchPlayback(this.host); // pauses ambient CSS loops while off-screen
     afterNextRender(() => {
       this.scope.run(() => {
         if (this.scope.reduced) return;
-        const section = this.q('.cta'), sticky = this.q('.cta__sticky');
+        const section = this.q('.cta');
 
         // 1) the café opens like a window as the section arrives (clip-path, scrubbed)
         gsap.fromTo(this.q('.cta__frame'), { clipPath: 'inset(16% 10% 16% 10%)' }, {
           clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-          scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true },
+          scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: SCRUB.crisp },
         });
 
         // 2) headline: words rise out of masks once the section is in view
         const words = splitWordsDeep(this.q('.cta__title'));
-        gsap.from(words, { yPercent: 115, duration: 1.5, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: section, start: 'top 55%', once: true } });
-        gsap.from(this.q('.cta__label'), { autoAlpha: 0, y: 12, duration: 1, scrollTrigger: { trigger: section, start: 'top 55%', once: true } });
+        gsap.from(words, { yPercent: 115, duration: DUR.display, stagger: STAGGER.display, ease: EASE.out, scrollTrigger: { trigger: section, start: START.section, once: true } });
+        gsap.from(this.q('.cta__label'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, scrollTrigger: { trigger: section, start: START.section, once: true } });
 
         // 3) scroll-linked push-in + parallax, across the whole sticky stretch
-        const mm = gsap.matchMedia();
+        const mm = this.scope.matchMedia();
         mm.add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
           const d = (ctx.conditions as { desktop: boolean }).desktop, k = d ? 1 : 0.6;
           gsap.set(this.q('.cta__act'), { autoAlpha: 0, y: 28 });
-          gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.9 } })
+          gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: SCRUB.smooth } })
             .fromTo(this.q('.cta__plate'), { scale: 1 }, { scale: 1 + 0.2 * k }, 0)          // background scale: the camera moves toward the windows
             .fromTo(this.q('.cta__ridge'), { scale: 1, yPercent: 0 }, { scale: 1 + 0.1 * k, yPercent: 6 * k }, 0)
             .fromTo(this.q('.cta__pines'), { scale: 1 }, { scale: 1 + 0.22 * k }, 0)          // foreground pines grow fastest: depth
             .fromTo(this.q('.cta__fog--a'), { xPercent: 0 }, { xPercent: -14 * k }, 0)
             .fromTo(this.q('.cta__fog--b'), { xPercent: 0 }, { xPercent: 12 * k }, 0)
-            .fromTo(sticky, { '--glow': 0.5 }, { '--glow': 1 }, 0)                            // warm light swells
+            .fromTo(this.q('.cta__glow'), { opacity: 0.55 }, { opacity: 1 }, 0)                // warm light swells (opacity only)
             .fromTo(this.q('.cta__l1'), { xPercent: 0 }, { xPercent: 5 * k }, 0)               // scroll-linked typography
             .fromTo(this.q('.cta__l2'), { xPercent: 0 }, { xPercent: -3 * k }, 0)
             .fromTo(this.q('.cta__l3'), { xPercent: 0 }, { xPercent: 6 * k }, 0)

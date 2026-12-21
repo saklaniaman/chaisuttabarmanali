@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { MotionService } from '../../../../core/services/motion.service';
 import { SectionLabelComponent } from '../../../../shared/components/section-label/section-label.component';
 import { drawPath, scrubTo, staggerIn } from '../../../../utils/animations';
+import { DIST, DUR, SCRUB, START, STAGGER } from '../../../../core/motion/motion.tokens';
 
 /**
  * 01 · The arrival. Cream, paper-textured editorial spread.
@@ -79,6 +80,7 @@ export class IntroductionComponent {
   private qa<T extends Element = HTMLElement>(s: string): T[] { return Array.from(this.host.querySelectorAll<T>(s)); }
 
   constructor() {
+    this.motion.watchPlayback(this.host); // pauses ambient CSS loops while off-screen
     afterNextRender(() => {
       const section = this.q('.intro');
       const title = this.q('.intro__title');
@@ -87,23 +89,23 @@ export class IntroductionComponent {
       this.scope.run(() => {
         if (this.scope.reduced) return;
         gsap.from(this.qa('.intro__title .w'), {
-          yPercent: 112, duration: 1.5, stagger: 0.14, ease: 'expo.out',
-          scrollTrigger: { trigger: title, start: 'top 80%', once: true },
+          yPercent: 112, duration: DUR.text, stagger: STAGGER.words, ease: 'expo.out',
+          scrollTrigger: { trigger: title, start: START.title, once: true },
         });
         gsap.from(this.q('.intro__rule'), {
           scaleX: 0, duration: 1.2, delay: 0.3, ease: 'expo.inOut',
-          scrollTrigger: { trigger: title, start: 'top 80%', once: true },
+          scrollTrigger: { trigger: title, start: START.title, once: true },
         });
         gsap.from([this.q('.intro__meta'), this.q('.intro__stamp')], {
-          autoAlpha: 0, y: 14, duration: 1.1, stagger: 0.15, ease: 'expo.out',
-          scrollTrigger: { trigger: section, start: 'top 70%', once: true },
+          autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, stagger: 0.15, ease: 'expo.out',
+          scrollTrigger: { trigger: section, start: START.section, once: true },
         });
       });
-      drawPath(this.scope, this.q<SVGGeometryElement>('.intro__ring path'), { trigger: title, start: 'top 60%', duration: 1.6, delay: 0.9 });
+      drawPath(this.scope, this.q<SVGGeometryElement>('.intro__ring path'), { trigger: title, start: START.section, duration: 1.6, delay: 0.9 });
 
       // Mountain lines are scrubbed with the scroll: drawn as you arrive.
-      drawPath(this.scope, this.q<SVGGeometryElement>('.draw--far'), { trigger: section, start: 'top 60%', end: 'center 35%', scrub: 0.6 });
-      drawPath(this.scope, this.q<SVGGeometryElement>('.draw--near'), { trigger: section, start: 'top 45%', end: 'bottom 85%', scrub: 0.6 });
+      drawPath(this.scope, this.q<SVGGeometryElement>('.draw--far'), { trigger: section, start: START.section, end: 'center 35%', scrub: SCRUB.smooth });
+      drawPath(this.scope, this.q<SVGGeometryElement>('.draw--near'), { trigger: section, start: 'top 45%', end: 'bottom 85%', scrub: SCRUB.smooth });
 
       // Scroll-linked typography: the headline lines slide against each other.
       scrubTo(this.scope, this.q('.intro__l1'), { xPercent: 12 }, { xPercent: -6 }, section);
@@ -117,7 +119,7 @@ export class IntroductionComponent {
       // Body + steam drawing.
       staggerIn(this.scope, this.qa('.intro__body, .intro__cup'), this.q('.intro__aside'), { y: 28, stagger: 0.15 });
       this.qa<SVGGeometryElement>('.intro__cup .draw').forEach((p, i) =>
-        drawPath(this.scope, p, { trigger: this.q('.intro__aside'), start: 'top 80%', duration: 1.8, delay: 0.4 + i * 0.25 }));
+        drawPath(this.scope, p, { trigger: this.q('.intro__aside'), start: START.title, duration: 1.8, delay: 0.4 + i * 0.25 }));
 
       this.motion.refresh();
     });

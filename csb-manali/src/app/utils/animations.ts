@@ -1,8 +1,9 @@
 import { gsap } from 'gsap';
 import type { GsapScope } from '../core/motion/gsap-scope';
+import { DIST, DUR, EASE, SCRUB, START, STAGGER } from '../core/motion/motion.tokens';
 
 /** Shared easing names (CSS equivalents live in _tokens.scss). */
-export const EASE = { reveal: 'expo.out', settle: 'power3.inOut', drift: 'sine.inOut' } as const;
+export { EASE };
 
 export interface RevealOptions { y?: number; duration?: number; delay?: number; start?: string; }
 
@@ -12,11 +13,11 @@ export function reveal(scope: GsapScope, el: Element, opts: RevealOptions = {}):
     if (scope.reduced) return;
     gsap.from(el, {
       autoAlpha: 0,
-      y: opts.y ?? 32,
-      duration: opts.duration ?? 1.1,
+      y: opts.y ?? DIST.md,
+      duration: opts.duration ?? DUR.reveal,
       delay: opts.delay ?? 0,
-      ease: EASE.reveal,
-      scrollTrigger: { trigger: el, start: opts.start ?? 'top 88%', once: true },
+      ease: EASE.out,
+      scrollTrigger: { trigger: el, start: opts.start ?? START.enter, once: true },
     });
   });
 }
@@ -29,11 +30,11 @@ export function staggerIn(scope: GsapScope, items: Element[], trigger: Element, 
     if (scope.reduced || !items.length) return;
     gsap.from(items, {
       autoAlpha: 0,
-      y: opts.y ?? 24,
-      duration: opts.duration ?? 0.9,
-      stagger: opts.stagger ?? 0.06,
-      ease: EASE.reveal,
-      scrollTrigger: { trigger, start: opts.start ?? 'top 85%', once: true },
+      y: opts.y ?? DIST.sm,
+      duration: opts.duration ?? DUR.reveal,
+      stagger: opts.stagger ?? STAGGER.list,
+      ease: EASE.out,
+      scrollTrigger: { trigger, start: opts.start ?? START.enter, once: true },
     });
   });
 }
@@ -95,11 +96,11 @@ export function revealWords(scope: GsapScope, el: HTMLElement, opts: { delay?: n
     const words = splitWords(el);
     gsap.from(words, {
       yPercent: 115,
-      duration: 1.2,
+      duration: DUR.text,
       delay: opts.delay ?? 0,
-      stagger: 0.06,
-      ease: EASE.reveal,
-      scrollTrigger: { trigger: el, start: opts.start ?? 'top 85%', once: true },
+      stagger: STAGGER.words,
+      ease: EASE.out,
+      scrollTrigger: { trigger: el, start: opts.start ?? START.title, once: true },
     });
   });
 }
@@ -116,7 +117,7 @@ export function scrubWords(scope: GsapScope, el: HTMLElement): void {
         opacity: 1,
         ease: 'none',
         stagger: 0.12,
-        scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
+        scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: SCRUB.crisp },
       },
     );
   });
@@ -136,8 +137,8 @@ export function clipReveal(scope: GsapScope, el: Element, from: keyof typeof CLI
   scope.run(() => {
     if (scope.reduced) return;
     gsap.from(el, {
-      clipPath: CLIP_FROM[from], duration: opts.duration ?? 1.7, delay: opts.delay ?? 0, ease: 'expo.inOut',
-      scrollTrigger: { trigger: el, start: opts.start ?? 'top 82%', once: true },
+      clipPath: CLIP_FROM[from], duration: opts.duration ?? DUR.clip, delay: opts.delay ?? 0, ease: EASE.inOut,
+      scrollTrigger: { trigger: el, start: opts.start ?? START.enter, once: true },
     });
   });
 }
@@ -162,8 +163,8 @@ export function drawPath(scope: GsapScope, path: SVGGeometryElement, o: DrawOpti
     path.setAttribute('pathLength', '1');
     gsap.set(path, { strokeDasharray: 1 });
     gsap.fromTo(path, { strokeDashoffset: 1 }, {
-      strokeDashoffset: 0, ease: o.scrub ? 'none' : 'power2.inOut', duration: o.duration ?? 1.6, delay: o.delay ?? 0,
-      scrollTrigger: { trigger: o.trigger ?? path, start: o.start ?? 'top 85%', end: o.end ?? 'bottom 40%', scrub: o.scrub ?? false, once: !o.scrub },
+      strokeDashoffset: 0, ease: o.scrub ? EASE.scrub : EASE.inOut, duration: o.duration ?? DUR.clip, delay: o.delay ?? 0,
+      scrollTrigger: { trigger: o.trigger ?? path, start: o.start ?? START.enter, end: o.end ?? 'bottom 40%', scrub: o.scrub ?? false, once: !o.scrub },
     });
   });
 }
@@ -210,8 +211,8 @@ export function revealWordsDeep(scope: GsapScope, el: HTMLElement, opts: { delay
     if (scope.reduced) return;
     words = splitWordsDeep(el);
     gsap.from(words, {
-      yPercent: 115, duration: 1.3, delay: opts.delay ?? 0, stagger: opts.stagger ?? 0.05, ease: EASE.reveal,
-      scrollTrigger: { trigger: el, start: opts.start ?? 'top 82%', once: true },
+      yPercent: 115, duration: DUR.text, delay: opts.delay ?? 0, stagger: opts.stagger ?? STAGGER.words, ease: EASE.out,
+      scrollTrigger: { trigger: el, start: opts.start ?? START.title, once: true },
     });
   });
   return words;

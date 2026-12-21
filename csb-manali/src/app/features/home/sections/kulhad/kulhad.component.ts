@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { gsap } from 'gsap';
 import { DeviceService } from '../../../../core/services/device.service';
 import { MotionService } from '../../../../core/services/motion.service';
@@ -7,6 +7,7 @@ import { splitWordsDeep } from '../../../../utils/animations';
 import { SteamComponent } from '../hero/parts/steam/steam.component';
 import type { KulhadState } from './kulhad-profile';
 import type { KulhadScene } from './kulhad-scene';
+import { DIST, DUR, SCRUB, START, STAGGER } from '../../../../core/motion/motion.tokens';
 
 type Mode = 'pending' | 'webgl' | 'fallback';
 const FOV_HALF_TAN = Math.tan((30 / 2) * (Math.PI / 180));
@@ -26,7 +27,7 @@ const FOV_HALF_TAN = Math.tan((30 / 2) * (Math.PI / 180));
   template: `
     <section class="kulhad theme-night grain-dark" [class.is-static]="isStatic()" [attr.data-mode]="mode()" aria-labelledby="kulhad-title">
       <div class="kulhad__sticky">
-        <div class="kulhad__bg" aria-hidden="true"><div class="kulhad__fog"></div></div>
+        <div class="kulhad__bg" aria-hidden="true"><div class="kulhad__glow"></div><div class="kulhad__fog"></div></div>
 
         <app-section-label class="kulhad__label">05 · The kulhad</app-section-label>
 
@@ -50,7 +51,7 @@ const FOV_HALF_TAN = Math.tan((30 / 2) * (Math.PI / 180));
         <div class="kulhad__stage" aria-hidden="true">
           <div class="kulhad__fallback">
             <img class="kulhad__fallback-img" src="hero/kulhad.svg" alt="" width="700" height="800" decoding="async" />
-            <app-steam class="steam" />
+            <app-steam class="steam" [count]="3" />
           </div>
           <canvas #canvas class="kulhad__canvas"></canvas>
         </div>
@@ -72,6 +73,7 @@ export class KulhadComponent {
   private readonly motion = inject(MotionService);
   private readonly device = inject(DeviceService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly zone = inject(NgZone);
   private readonly scope = this.motion.createScope(this.host);
 
   /** Animated by GSAP; read (never written) by the 3D scene. */
@@ -84,13 +86,14 @@ export class KulhadComponent {
   private qa<T extends Element = HTMLElement>(s: string): T[] { return Array.from(this.host.querySelectorAll<T>(s)); }
 
   constructor() {
+    this.motion.watchPlayback(this.host); // pauses ambient CSS loops while off-screen
     this.destroyRef.onDestroy(() => { this.destroyed = true; this.scene?.dispose(); this.scene = undefined; });
 
     afterNextRender(() => {
       const reduced = this.scope.reduced;
       this.isStatic.set(reduced);
       if (reduced) this.state.rotY = 0.6;
-      if (!reduced) this.buildTimeline();
+      if (!reduced) this.scope.run(() => this.buildTimeline()); // GSAP + ScrollTrigger live outside the zone
       this.watchVisibility();
       this.initPointer();
     });
@@ -98,15 +101,14 @@ export class KulhadComponent {
 
   /* ------------------------------ scroll: one timeline for cup + camera + text ------------------------------ */
   private buildTimeline(): void {
-    const mm = gsap.matchMedia();
-    this.destroyRef.onDestroy(() => mm.revert());
-    const section = this.q('.kulhad'); const sticky = this.q('.kulhad__sticky'); const s = this.state;
+    const mm = this.scope.matchMedia(); // reverted with the scope
+    const section = this.q('.kulhad'); const s = this.state;
 
     // split + reveal the second headline once (mask words)
     const hlWords = splitWordsDeep(this.q('.kulhad__headline'));
     this.scope.run(() => {
-      gsap.from(this.qa('.kw__i'), { yPercent: 110, duration: 1.4, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: section, start: 'top 75%', once: true } });
-      gsap.from(this.q('.kulhad__label'), { autoAlpha: 0, y: 12, duration: 1, scrollTrigger: { trigger: section, start: 'top 75%', once: true } });
+      gsap.from(this.qa('.kw__i'), { yPercent: 110, duration: DUR.text, stagger: STAGGER.words, ease: 'expo.out', scrollTrigger: { trigger: section, start: START.title, once: true } });
+      gsap.from(this.q('.kulhad__label'), { autoAlpha: 0, y: DIST.sm, duration: DUR.reveal, scrollTrigger: { trigger: section, start: START.title, once: true } });
     });
 
     mm.add({ desktop: '(min-width: 900px)', mobile: '(max-width: 899px)' }, (ctx) => {
@@ -118,7 +120,7 @@ export class KulhadComponent {
 
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.9, onUpdate: () => this.applyFallback(halfW) },
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: SCRUB.driver, onUpdate: () => this.applyFallback(halfW) },
       });
       tl
         // Phase A: "NOT JUST A CUP.": the cup turns toward us and the words drift apart (scroll-linked typography)
@@ -132,12 +134,12 @@ export class KulhadComponent {
         // Phase B: "A LITTLE WARMTH IN THE MOUNTAINS."
         .to(this.q('.kulhad__copy'), { autoAlpha: 1, duration: 0.05 }, 0.4)
         .from(hlWords, { yPercent: 115, stagger: 0.018, duration: 0.12, ease: 'power2.out' }, 0.4)
-        .from(this.q('.kulhad__caption'), { autoAlpha: 0, y: 14, duration: 0.08 }, 0.5)
+        .from(this.q('.kulhad__caption'), { autoAlpha: 0, y: DIST.sm, duration: 0.08 }, 0.5) // timeline fraction, not seconds
         // Phase C: a slow, controlled quarter-turn the other way
         .to(s, { rotY: 4.5, camAz: -0.14, scale: d ? 1.14 : 0.92, steam: 1.2, duration: 0.34, ease: 'power1.inOut' }, 0.5)
         .to(s, { x: shift * 0.7, duration: 0.16, ease: 'power2.inOut' }, 0.84)
         .to(this.q('.kulhad__ring'), { rotation: 140, duration: 1 }, 0)
-        .to(sticky, { '--glow': 1, duration: 0.6 }, 0.2);
+        .fromTo(this.q('.kulhad__glow'), { opacity: 0.6 }, { opacity: 1, duration: 0.6 }, 0.2);
     });
   }
 
@@ -193,7 +195,7 @@ export class KulhadComponent {
       const r = stage.getBoundingClientRect();
       this.scene?.setPointer(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
     };
-    window.addEventListener('pointermove', move, { passive: true });
+    this.zone.runOutsideAngular(() => window.addEventListener('pointermove', move, { passive: true }));
     this.destroyRef.onDestroy(() => window.removeEventListener('pointermove', move));
   }
 }

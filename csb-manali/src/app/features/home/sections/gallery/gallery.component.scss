@@ -9,6 +9,8 @@
   color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .gallery > .container { position: relative; z-index: 1; }
+/* seam: the dark kulhad scene dissolves into the cream page (same motif as the intro's ridge, quieter) */
+.gallery::after { content: ''; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: clamp(7rem, 16vw, 14rem); pointer-events: none; background: linear-gradient(180deg, var(--c-charcoal), transparent); }
 
 /* ---------- header ---------- */
 .gallery__head { display: grid; gap: var(--space-4); margin-bottom: var(--space-8); }
@@ -27,7 +29,7 @@
 .g__btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: var(--m-ar, 4 / 5); }
 .g__frame { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #1a1310; }
 .g__zoom { display: block; width: 100%; height: 100%; scale: 1; transition: scale 1.3s var(--ease-reveal); }
-.g__img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--focus, 50% 50%); will-change: transform; }
+.g__img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--focus, 50% 50%); }
 .g__veil { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(0deg, rgba(14, 10, 8, 0.78), transparent 58%); transition: opacity var(--dur-slow) var(--ease-reveal); }
 .g__cap { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem var(--space-3); margin-top: var(--space-3); color: var(--ink); }
 .g__no { color: var(--c-terracotta-ink); } .g__label { color: var(--ink-muted); }

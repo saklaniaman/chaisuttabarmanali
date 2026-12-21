@@ -11,7 +11,7 @@ dialog.lb {
 .lb__fig { display: grid; gap: var(--space-4); justify-items: center; margin: 0; max-width: 100%; }
 .lb__img {
   display: block; width: auto; height: auto; max-width: min(100%, 92vw); max-height: calc(100svh - 14rem); object-fit: contain;
-  border-radius: 4px; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8); will-change: transform;
+  border-radius: 4px; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8);
   @include bp.up(md) { max-height: calc(100svh - 13rem); }
 }
 .lb__cap { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: var(--space-5); width: min(100%, 60rem); }
@@ -21,8 +21,7 @@ dialog.lb {
 
 .lb__btn {
   position: absolute; z-index: 5; width: 3.25rem; height: 3.25rem; display: grid; place-items: center; cursor: pointer;
-  border-radius: 50%; border: 1px solid rgba(243, 233, 216, 0.4); background: rgba(12, 9, 7, 0.5); color: var(--c-cream);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-radius: 50%; border: 1px solid rgba(243, 233, 216, 0.4); background: rgba(12, 9, 7, 0.72); color: var(--c-cream);
   transition: background var(--dur-base), border-color var(--dur-base), transform var(--dur-base) var(--ease-reveal);
   &:hover, &:focus-visible { background: var(--c-terracotta); border-color: var(--c-terracotta); }
   &:active { transform: scale(0.94); }
